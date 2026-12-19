@@ -1,0 +1,84 @@
+name: Generate SHACL from SQLite
+
+on:
+  workflow_dispatch:
+    inputs:
+      schemacrawler-version:
+        description: SchemaCrawler release that includes the rdf command
+        required: true
+        default: "18.0.5"
+  push:
+    paths:
+      - data/books.db
+      - .github/workflows/generate-shacl.yml
+
+env:
+  SCHEMACRAWLER_VERSION: ${{ inputs.schemacrawler-version || '18.0.5' }}
+
+jobs:
+  generate-shacl:
+    name: Generate SHACL shapes from the SQLite database
+    runs-on: ubuntu-latest
+
+    steps:
+      - id: checkout
+        name: Checkout code
+        uses: actions/checkout@v6
+
+      - id: java-setup
+        name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - id: install-schemacrawler
+        name: Download SchemaCrawler ${{ env.SCHEMACRAWLER_VERSION }}
+        shell: bash
+        run: |
+          curl -sSLf -o schemacrawler.zip \
+            "https://github.com/schemacrawler/SchemaCrawler/releases/download/v${SCHEMACRAWLER_VERSION}/schemacrawler-${SCHEMACRAWLER_VERSION}-bin.zip"
+          unzip -q schemacrawler.zip -d "$RUNNER_TEMP"
+          SC_HOME="$RUNNER_TEMP/schemacrawler-${SCHEMACRAWLER_VERSION}-bin"
+          echo "SC_HOME=$SC_HOME" >> "$GITHUB_ENV"
+          chmod +x "$SC_HOME/bin/schemacrawler.sh"
+
+      - id: check-shacl
+        name: Check that this SchemaCrawler release has the rdf command
+        shell: bash
+        run: |
+          if ! ls "$SC_HOME"/lib | grep -q '^schemacrawler-semantic-'; then
+            echo "::error::SchemaCrawler ${SCHEMACRAWLER_VERSION} does not include the rdf command. Run the workflow with a release that does."
+            exit 1
+          fi
+
+      - id: generate
+        name: Generate SHACL shapes in Turtle
+        shell: bash
+        run: |
+          mkdir -p dist
+          "$SC_HOME/bin/schemacrawler.sh" \
+            --url=jdbc:sqlite:data/books.db \
+            --info-level=maximum \
+            --title="SchemaCrawler test BOOKS database (SQLite)" \
+            --command=rdf \
+            --output-format=turtle \
+            --output-file=dist/books-sqlite.ttl
+
+      - id: summary
+        name: Show the beginning of the output
+        shell: bash
+        run: |
+          {
+            echo '### SHACL shapes for `data/books.db`'
+            echo '```turtle'
+            head -n 60 dist/books-sqlite.ttl
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - id: upload
+        name: Upload the shapes
+        uses: actions/upload-artifact@v5
+        with:
+          name: books-sqlite-shacl
+          path: dist/books-sqlite.ttl
