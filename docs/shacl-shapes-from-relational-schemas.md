@@ -18,11 +18,11 @@ The design draws on three posts by Kurt Cagle on The Ontologist: [SHACL and Shap
 
 The posts also cover SHACL 1.2 node expressions and rules, which the output does not use. It targets the 2017 Recommendation, so that it runs on the processors in use today, which probably leaves a lot on the table. Whether a SHACL 1.2 edition would be worth building is an open question.
 
-## What SchemaCrawler does
+## What SchemaCrawler Does
 
 SchemaCrawler discovers the structure of a database: schemas, tables, views, columns, keys, indexes, constraints, triggers, routines, and the relationships between them. It produces text, HTML, diagrams, JSON, Markdown documentation in the Google Open Knowledge Format (through its Scribe command), lint reports, and a ranking of tables by importance. It works with any database that has a JDBC driver, and from a saved snapshot of a catalog. The RDF command is one more way of writing out the same catalog.
 
-## Try it
+## Try It
 
 Download SchemaCrawler from https://www.schemacrawler.com, point it at any database, and use the `rdf` command:
 
@@ -46,7 +46,7 @@ The options that matter:
 
 SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a GitHub Actions workflow that runs the command on the SQLite database in `data/`, and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
 
-## Direct Mapping IRIs: the part that makes shapes useful
+## Direct Mapping IRIs: The Part That Makes Shapes Useful
 
 Shapes only check data that uses the same names, so they are only as useful as their IRIs. Writing shapes is the easy part. The hard part is making them name things the way the data will. The IRIs are those of the [W3C Direct Mapping](https://www.w3.org/TR/rdb-direct-mapping/), the one standard that defines IRIs for tables, columns and foreign keys from the schema alone, so no mapping has to be agreed between the shapes and the data. Views on that choice are welcome.
 
@@ -60,7 +60,7 @@ The claim is exact, and narrow. The IRIs of a schema are the ones that a Direct 
 
 Parts of the schema that are not data, such as keys, CHECK constraints and triggers, are named with the `catalog://` identifiers that SchemaCrawler gives every object. Each table, column and foreign key points to its identifier with `sc:identifier` and `skos:exactMatch`.
 
-## What the shapes say
+## What the Shapes Say
 
 - **Tables** are `rdfs:Class` and `sh:NodeShape` at once, with an implicit class target.
 - **Columns** are property shapes whose IRI is also their path, with `sh:datatype` from the SQL type, `sh:maxCount 1`, `sh:minCount 1` for NOT NULL and primary key columns, and `sh:maxLength` for character columns.
@@ -85,17 +85,17 @@ A foreign key from a generated file, abridged:
     sc:objectType    scc:foreign_key .
 ```
 
-### Choices that keep the shapes small
+### Choices That Keep the Shapes Small
 
 - **No inverse path shapes.** The Direct Mapping types every row, so shapes on the inverse path of a link would validate almost nothing. A node that has a link but no type is therefore not reported, which matters only for data that does not come from the Direct Mapping.
 - **No `sh:message`.** A validation report already identifies a shape by its path, its `sh:name` and its `rdfs:label`, so a message would only repeat what the report says, and would be one more string to keep in step with the shape.
 - **No OWL axioms, and no R2RML.** The output describes data. It does not map to it.
 
-### A vocabulary of object types
+### A Vocabulary of Object Types
 
 Each description of a database object points to a concept with `sc:objectType`. The `concepts` facet is a small SKOS concept scheme of 14 object types, in the namespace `https://www.schemacrawler.com/ns/concept#` (prefix `scc`): `catalog`, `schema`, `table`, `view`, `column`, `key_column`, `index`, `table_constraint`, `primary_key`, `unique_key`, `check_constraint`, `table_reference`, `foreign_key` and `trigger`. Each has a label, a definition and a place in a hierarchy, so that `primary_key`, `unique_key` and `check_constraint` sit under `table_constraint`. The `sc:` terms are in `https://www.schemacrawler.com/ns/model#`. The definitions are the least certain part, and corrections are welcome.
 
-### A header for traceability
+### A Header for Traceability
 
 Turtle, N-Triples, N-Quads and TriG files begin with a comment block that says which SchemaCrawler run produced them. It is not part of the graph, so two runs on the same database describe the same graph.
 
@@ -105,7 +105,7 @@ The shapes are meant to be run. The command checks that its own output is valid 
 
 Two limits. Uniqueness is checked with SPARQL, so its cost grows with the number of rows, and a processor must support SHACL-SPARQL. And the checking holds only as far as the data uses the same IRIs, so it is not a guarantee.
 
-## Relation to earlier work
+## Relation to Earlier Work
 
 The closest work is by Ratan Bahadur Thapa and Martin Giese, who rewrite SQL constraints into SHACL for Direct Mapping data ([A Source-to-Target Constraints Rewriting for Direct Mapping](https://www.mn.uio.no/ifi/english/people/aca/martingi/dm-shacl-long.pdf), ISWC 2021, extended version; and [Mapping Relational Database Constraints to SHACL](https://duo.uio.no/bitstream/handle/10852/94789/4/Tech_Mapping_Relational_Database_Constraints_to_SHACL250722.pdf), ISWC 2022, which extends the approach to R2RML). The shapes agree with theirs on the central structure, and differ on four points:
 
@@ -115,7 +115,7 @@ The closest work is by Ratan Bahadur Thapa and Martin Giese, who rewrite SQL con
 - **Link IRIs and inverse paths.** Sequeda's reference property names both tables, and they add inverse path shapes. SchemaCrawler uses the W3C `#ref-` form, and has no inverse shapes.
 
 
-## Open questions
+## Open Questions
 
 - **No tool is verified to produce Direct Mapping IRIs.** The IRI contract is tested only with hand-written data that follows the standard. If you know of a tool that follows the Direct Mapping, or that does not, I would like to hear.
 - **Severity.** Every constraint is a violation. Which rules deserve a warning is open.
@@ -125,7 +125,7 @@ The closest work is by Ratan Bahadur Thapa and Martin Giese, who rewrite SQL con
 - **Schemas.** The Direct Mapping has no schemas. The schema is added to the base IRI, so data matches only when it is produced for each schema with `<base><schema>/` as its base IRI.
 - **A column named `ref-X`** collides with the link predicate of a foreign key on column `X`, which is the same flaw as in the Direct Mapping.
 
-## Request for review
+## Request for Review
 
 Any feedback is welcome, in whatever form suits: a few lines of reaction, an issue on the repository, or a longer review. Some places to start:
 
