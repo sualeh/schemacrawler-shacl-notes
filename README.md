@@ -13,16 +13,17 @@ Notes on generating SHACL shapes from a relational database with [SchemaCrawler]
 
 ## Generate the shapes yourself
 
-The [Generate SHACL from SQLite](.github/workflows/generate-shacl.yml) workflow pulls the SchemaCrawler Docker image, runs the `rdf` command on the SQLite test database bundled in the image (`/home/schcrwlr/sc.db`), and uploads the Turtle file as a build artifact. Run it from the Actions tab and give a SchemaCrawler version, at least `18.1.0` (the default). No host Java installation or local database file is needed.
+The [Generate SHACL from SQLite](.github/workflows/generate-shacl.yml) workflow pulls the latest SchemaCrawler Docker image, runs the `rdf` command on the SQLite test database bundled in the image (`/home/schcrwlr/sc.db`), and uploads the Turtle file as a build artifact. Run it from the Actions tab; there is no version selection. No host Java installation or local database file is needed.
 
 To do the same on your machine with Docker (POSIX shell):
 
 ```sh
 mkdir -p dist
+docker pull schemacrawler/schemacrawler:latest
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   --volume "$PWD/dist:/home/schcrwlr/share" \
-  schemacrawler/schemacrawler:v18.1.0 \
+  schemacrawler/schemacrawler:latest \
   /opt/schemacrawler/bin/schemacrawler.sh \
   --url='jdbc:sqlite:file:/home/schcrwlr/sc.db?mode=ro' \
   --info-level=maximum \
