@@ -4,7 +4,7 @@ Notes on generating SHACL shapes from a relational database with [SchemaCrawler]
 
 ## Read this first
 
-- [From Relational Schemas to SHACL Shapes: A Request for Review](docs/from-relational-schemas-to-shacl-shapes.md) is the white paper. It explains the approach, the Direct Mapping IRIs that the shapes use, what the shapes say, and what I am unsure about.
+- [From Relational Schemas to SHACL Shapes: A Request for Review](docs/shacl-shapes-from-relational-schemas.md) is the white paper. It explains the approach, the Direct Mapping IRIs that the shapes use, what the shapes say, and what I am unsure about.
 
 ## Example data
 
