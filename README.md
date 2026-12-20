@@ -13,17 +13,25 @@ Notes on generating SHACL shapes from a relational database with [SchemaCrawler]
 
 ## Generate the shapes yourself
 
-The [Generate SHACL from SQLite](.github/workflows/generate-shacl.yml) workflow downloads a SchemaCrawler release, runs the `rdf` command on `data/books.db`, and uploads the Turtle file as a build artifact. Run it from the Actions tab and give a SchemaCrawler version. The `rdf` command is new, so the workflow stops with a clear message until a release that includes it is available.
+The [Generate SHACL from SQLite](.github/workflows/generate-shacl.yml) workflow pulls the SchemaCrawler Docker image, runs the `rdf` command on the SQLite test database bundled in the image (`/home/schcrwlr/sc.db`), and uploads the Turtle file as a build artifact. Run it from the Actions tab and give a SchemaCrawler version, at least `18.1.0` (the default). No host Java installation or local database file is needed.
 
-To do the same on your machine:
+To do the same on your machine with Docker (POSIX shell):
 
 ```sh
-schemacrawler.sh \
-  --url=jdbc:sqlite:data/books.db \
+mkdir -p dist
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --volume "$PWD/dist:/home/schcrwlr/share" \
+  schemacrawler/schemacrawler:v18.1.0 \
+  /opt/schemacrawler/bin/schemacrawler.sh \
+  --url='jdbc:sqlite:file:/home/schcrwlr/sc.db?mode=ro' \
   --info-level=maximum \
   --command=rdf \
-  --output-file=books-sqlite.ttl
+  --output-format=turtle \
+  --output-file=/home/schcrwlr/share/books-sqlite.ttl
 ```
+
+The database is opened read-only. The container runs with your user and group IDs so the generated file remains writable on the host.
 
 ## Feedback
 

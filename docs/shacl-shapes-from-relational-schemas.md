@@ -44,7 +44,7 @@ The options that matter:
 | `--facets=<list>` | `concepts`, `shapes`, or both (the default). `shapes` is the SHACL graph, and `concepts` is a small glossary of the object types. |
 | `--title=<text>` | A label for the database node. |
 
-SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a GitHub Actions workflow that runs the command on the SQLite database in `data/`, and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
+SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a [GitHub Actions workflow](../.github/workflows/generate-shacl.yml) that runs the command on the SQLite test database bundled in the SchemaCrawler Docker image (version `18.1.0` or newer), and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
 
 ## Direct Mapping IRIs: The Part That Makes Shapes Useful
 

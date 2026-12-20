@@ -4,16 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       schemacrawler-version:
-        description: SchemaCrawler release that includes the rdf command
+        description: SchemaCrawler version (18.1.0 or newer)
         required: true
-        default: "18.0.5"
+        default: "18.1.0"
   push:
     paths:
-      - data/books.db
       - .github/workflows/generate-shacl.yml
 
 env:
-  SCHEMACRAWLER_VERSION: ${{ inputs.schemacrawler-version || '18.0.5' }}
+  SCHEMACRAWLER_VERSION: ${{ inputs.schemacrawler-version || '18.1.0' }}
 
 jobs:
   generate-shacl:
@@ -25,54 +24,45 @@ jobs:
         name: Checkout code
         uses: actions/checkout@v6
 
-      - id: java-setup
-        name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 25
-
       - id: install-schemacrawler
-        name: Download SchemaCrawler ${{ env.SCHEMACRAWLER_VERSION }}
+        name: Pull SchemaCrawler ${{ env.SCHEMACRAWLER_VERSION }} Docker image
         shell: bash
         run: |
-          curl -sSLf -o schemacrawler.zip \
-            "https://github.com/schemacrawler/SchemaCrawler/releases/download/v${SCHEMACRAWLER_VERSION}/schemacrawler-${SCHEMACRAWLER_VERSION}-bin.zip"
-          unzip -q schemacrawler.zip -d "$RUNNER_TEMP"
-          SC_HOME="$RUNNER_TEMP/schemacrawler-${SCHEMACRAWLER_VERSION}-bin"
-          echo "SC_HOME=$SC_HOME" >> "$GITHUB_ENV"
-          chmod +x "$SC_HOME/bin/schemacrawler.sh"
-
-      - id: check-shacl
-        name: Check that this SchemaCrawler release has the rdf command
-        shell: bash
-        run: |
-          if ! ls "$SC_HOME"/lib | grep -q '^schemacrawler-semantic-'; then
-            echo "::error::SchemaCrawler ${SCHEMACRAWLER_VERSION} does not include the rdf command. Run the workflow with a release that does."
+          if [[ ! "$SCHEMACRAWLER_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+             [[ "$(printf '%s\n' '18.1.0' "$SCHEMACRAWLER_VERSION" | sort -V | head -n 1)" != '18.1.0' ]]; then
+            echo "::error::SchemaCrawler Docker version must be 18.1.0 or newer."
             exit 1
           fi
+          docker pull "schemacrawler/schemacrawler:v${SCHEMACRAWLER_VERSION}"
+          docker run --rm "schemacrawler/schemacrawler:v${SCHEMACRAWLER_VERSION}" \
+            /opt/schemacrawler/bin/schemacrawler.sh --version
 
       - id: generate
         name: Generate SHACL shapes in Turtle
         shell: bash
         run: |
           mkdir -p dist
-          "$SC_HOME/bin/schemacrawler.sh" \
-            --url=jdbc:sqlite:data/books.db \
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --volume "$PWD/dist:/home/schcrwlr/share" \
+            "schemacrawler/schemacrawler:v${SCHEMACRAWLER_VERSION}" \
+            /opt/schemacrawler/bin/schemacrawler.sh \
+            --url='jdbc:sqlite:file:/home/schcrwlr/sc.db?mode=ro' \
             --info-level=maximum \
             --title="SchemaCrawler test BOOKS database (SQLite)" \
             --command=rdf \
             --output-format=turtle \
-            --output-file=dist/books-sqlite.ttl
+            --output-file=/home/schcrwlr/share/books-sqlite.ttl
+          test -s dist/books-sqlite.ttl
 
       - id: summary
-        name: Show the beginning of the output
+        name: Show the output
         shell: bash
         run: |
           {
-            echo '### SHACL shapes for `data/books.db`'
+            echo '### SHACL shapes for the sample SQLite database (sc.db)'
             echo '```turtle'
-            head -n 60 dist/books-sqlite.ttl
+            cat dist/books-sqlite.ttl
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
