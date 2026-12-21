@@ -1,3 +1,4 @@
 # Private drafts, not for the public repository
-email-to-kurt.txt
+email-out-to-*.txt
+email-reply-from-*.txt
 dist/
