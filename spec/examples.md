@@ -9,7 +9,9 @@ These are illustrations. [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) is normative
 | Schema only (such as Oracle) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v1:example.com/books:table:_/LIBRARY/BOOKS` |
 | Catalog and schema (such as PostgreSQL, SQL Server) | Table `books` in `shop.public` | `urn:dbcatalog:v1:example.com/books:table:shop/public/books` |
 | Catalog only (such as MySQL) | Table `books` in `shop` | `urn:dbcatalog:v1:example.com/books:table:shop/_/books` |
+| Catalog only (such as MySQL) | Schema with no name | `urn:dbcatalog:v1:example.com/books:schema:shop/_` |
 | Neither (such as SQLite) | Table `books` | `urn:dbcatalog:v1:_:table:_/_/books` |
+| Neither (such as SQLite) | Schema with no name | `urn:dbcatalog:v1:_:schema:_/_` |
 
 ## By object type
 

@@ -30,6 +30,31 @@
       "urn": "urn:dbcatalog:v1:example.com/books:schema:_/PUBLIC"
     },
     {
+      "description": "Schema with no name in a catalog",
+      "input": {
+        "type": "schema",
+        "catalog": "shop",
+        "schema": null,
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": []
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:schema:shop/_"
+    },
+    {
+      "description": "Schema with no name or catalog",
+      "input": {
+        "type": "schema",
+        "catalog": null,
+        "schema": null,
+        "scope": null,
+        "names": []
+      },
+      "urn": "urn:dbcatalog:v1:_:schema:_/_"
+    },
+    {
       "description": "Table",
       "input": {
         "type": "table",
@@ -810,6 +835,10 @@
     }
   ],
   "invalid": [
+    {
+      "value": "urn:dbcatalog:v1:_:catalog:_",
+      "reason": "A catalog with no name has no URN"
+    },
     {
       "value": "urn:db_catalog:v1:_:table:_/_/t",
       "reason": "Underscore in the namespace identifier"

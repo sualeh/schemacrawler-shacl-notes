@@ -53,7 +53,7 @@ lcalpha       = %x61-7A
 lchex         = DIGIT / %x61-66
 
 object        = %s"catalog:" name
-              / %s"schema:" optional "/" name
+              / %s"schema:" optional "/" optional
               / schema-type ":" schema-path "/" name
               / routine-type ":" schema-path "/" name "/" optional
               / table-type ":" schema-path "/" name "/" name
@@ -85,7 +85,7 @@ r-components, q-components and f-components (RFC 8141, section 2.3) have no mean
 | Type | Path | Names the |
 | --- | --- | --- |
 | `catalog` | `catalog` | Catalog |
-| `schema` | `C/schema` | Schema |
+| `schema` | `C/S` | Schema, named or not |
 | `table` | `C/S/table` | Table or view of any kind |
 | `column` | `C/S/table/column` | Column of a table or view |
 | `primary_key` | `C/S/table/constraint` | Primary key |
@@ -109,7 +109,7 @@ Rules:
 3. Procedures and functions have separate types, because some databases allow one of each with the same name.
 4. The last segment of a routine path is the **specific name**, which distinguishes overloaded routines when the metadata interface provides one. It is written as `_` when it is unavailable, or when it is exactly the same as the routine name, including case. Distinct overloaded routines of one kind and name, without a distinguishing specific name, receive the same URN.
 5. In a `key_column` type, the key type is that of the key's own URN. For a foreign key, the column is the referencing column. The position of a column within a key or index is metadata about its membership, and is not part of the URN.
-6. An object whose own name is unavailable has no URN. The placeholder stands only for the scope, a catalog, a schema or a specific name. This covers unnamed constraints, index expressions, and a catalog or schema that has no name of its own.
+6. An object whose own name is unavailable has no URN, **except a schema**. So an unnamed constraint and an index expression have none, and a catalog with no name has no `catalog` URN. A schema with no name has a `schema` URN, because it can hold objects. Its name is written as `_`, as in `schema:shop/_` or `schema:_/_`. Otherwise, the placeholder stands only for an unavailable scope or specific name, or for an unavailable catalog or schema in a path.
 7. A foreign key reference, a view dependency and a similar link are relationships between URNs. They are not expressed in a path.
 
 ### 4.1 Relationship to ISO/IEC 9075
