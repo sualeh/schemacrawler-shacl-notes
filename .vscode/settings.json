@@ -45,5 +45,6 @@
   "window.zoomLevel": 1.2,
   "workbench.editorAssociations": {
     "*.md": "vscode.markdown.preview.editor"
-  }
+  },
+  "editor.wordWrap": "bounded"
 }
