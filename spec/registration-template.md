@@ -29,7 +29,7 @@ Draft of the RFC 8141 Appendix A template. **Not submitted.** Send to `urn@ietf.
 
 **Resolution:** Not intended. No resolution service is offered.
 
-**Documentation:** Specification (`dbcatalog-v1-urn.md`), examples and test vectors. Public URL: <https://www.schemacrawler.com/dbcatalog-urn.html>
+**Documentation:** Specification and examples. Public URL: <https://www.schemacrawler.com/dbcatalog-urn.html>
 
 **Additional Information:** The registrant controls changes to the specification. It is licensed under the Eclipse Public License 2.0 (`EPL-2.0`).
 
