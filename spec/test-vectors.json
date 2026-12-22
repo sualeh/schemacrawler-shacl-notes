@@ -1,0 +1,870 @@
+{
+  "specVersion": "v1",
+  "valid": [
+    {
+      "description": "Catalog",
+      "input": {
+        "type": "catalog",
+        "catalog": "shop",
+        "schema": null,
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": []
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:catalog:shop"
+    },
+    {
+      "description": "Schema without a catalog",
+      "input": {
+        "type": "schema",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": []
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:schema:_/PUBLIC"
+    },
+    {
+      "description": "Table",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/BOOKS"
+    },
+    {
+      "description": "Lower case is kept",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "books"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/books"
+    },
+    {
+      "description": "Catalog without a schema",
+      "input": {
+        "type": "table",
+        "catalog": "shop",
+        "schema": null,
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "books"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:shop/_/books"
+    },
+    {
+      "description": "No catalog, schema or scope",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": null,
+        "scope": null,
+        "names": [
+          "books"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:_:table:_/_/books"
+    },
+    {
+      "description": "Blank schema is unavailable",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "  ",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "books"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/_/books"
+    },
+    {
+      "description": "Column",
+      "input": {
+        "type": "column",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "TITLE"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:column:_/PUBLIC/BOOKS/TITLE"
+    },
+    {
+      "description": "Primary key",
+      "input": {
+        "type": "primary_key",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "PK_BOOKS"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:primary_key:_/PUBLIC/BOOKS/PK_BOOKS"
+    },
+    {
+      "description": "Index with the name of the primary key",
+      "input": {
+        "type": "index",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "PK_BOOKS"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:index:_/PUBLIC/BOOKS/PK_BOOKS"
+    },
+    {
+      "description": "Unique constraint",
+      "input": {
+        "type": "unique_key",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "UQ_ISBN"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:unique_key:_/PUBLIC/BOOKS/UQ_ISBN"
+    },
+    {
+      "description": "Foreign key",
+      "input": {
+        "type": "foreign_key",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "FK_PUBLISHER"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:foreign_key:_/PUBLIC/BOOKS/FK_PUBLISHER"
+    },
+    {
+      "description": "CHECK constraint",
+      "input": {
+        "type": "check_constraint",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "CK_PRICE"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:check_constraint:_/PUBLIC/BOOKS/CK_PRICE"
+    },
+    {
+      "description": "Unknown constraint",
+      "input": {
+        "type": "table_constraint",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "X"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table_constraint:_/PUBLIC/BOOKS/X"
+    },
+    {
+      "description": "Trigger",
+      "input": {
+        "type": "trigger",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "TRG_AUDIT"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:trigger:_/PUBLIC/BOOKS/TRG_AUDIT"
+    },
+    {
+      "description": "Key column",
+      "input": {
+        "type": "primary_key:key_column",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOKS",
+          "PK_BOOKS",
+          "ID"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:primary_key:key_column:_/PUBLIC/BOOKS/PK_BOOKS/ID"
+    },
+    {
+      "description": "Function",
+      "input": {
+        "type": "function",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "TOTAL"
+        ],
+        "specificName": "TOTAL_16423"
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:function:_/PUBLIC/TOTAL/TOTAL_16423"
+    },
+    {
+      "description": "Specific name equal to the name",
+      "input": {
+        "type": "procedure",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "TOTAL"
+        ],
+        "specificName": "TOTAL"
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:procedure:_/PUBLIC/TOTAL/TOTAL"
+    },
+    {
+      "description": "Specific name unavailable",
+      "input": {
+        "type": "procedure",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "TOTAL"
+        ],
+        "specificName": null
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:procedure:_/PUBLIC/TOTAL/_"
+    },
+    {
+      "description": "Routine of unknown kind",
+      "input": {
+        "type": "routine",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "TOTAL"
+        ],
+        "specificName": null
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:routine:_/PUBLIC/TOTAL/_"
+    },
+    {
+      "description": "Sequence",
+      "input": {
+        "type": "sequence",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOK_ID_SEQ"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:sequence:_/PUBLIC/BOOK_ID_SEQ"
+    },
+    {
+      "description": "Synonym",
+      "input": {
+        "type": "synonym",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "BOOK_ALIAS"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:synonym:_/PUBLIC/BOOK_ALIAS"
+    },
+    {
+      "description": "Encoded database name in the scope",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "my books"
+        },
+        "names": [
+          "t"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/my%20books:table:_/PUBLIC/t"
+    },
+    {
+      "description": "Table name 'Order Details'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "Order Details"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/Order%20Details"
+    },
+    {
+      "description": "Table name ' padded '",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          " padded "
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%20padded%20"
+    },
+    {
+      "description": "Table name 'a/b'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a/b"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a%2Fb"
+    },
+    {
+      "description": "Table name 'a:b'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a:b"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a%3Ab"
+    },
+    {
+      "description": "Table name 'a.b'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a.b"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a.b"
+    },
+    {
+      "description": "Table name 'a+b'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a+b"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a%2Bb"
+    },
+    {
+      "description": "Table name '100%?#'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "100%?#"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/100%25%3F%23"
+    },
+    {
+      "description": "Table name 'ORDER$ITEMS'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "ORDER$ITEMS"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/ORDER%24ITEMS"
+    },
+    {
+      "description": "Table name '\"quoted\"'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "\"quoted\""
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%22quoted%22"
+    },
+    {
+      "description": "Table name '`tick`'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "`tick`"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%60tick%60"
+    },
+    {
+      "description": "Table name '[x]'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "[x]"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%5Bx%5D"
+    },
+    {
+      "description": "Table name \"O'Brien\"",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "O'Brien"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/O%27Brien"
+    },
+    {
+      "description": "Table name 'a\\\\b'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a\\b"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a%5Cb"
+    },
+    {
+      "description": "Table name '\\u6ce8\\u6587'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "\u6ce8\u6587"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%E6%B3%A8%E6%96%87"
+    },
+    {
+      "description": "Table name '\\U0001f4da'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "\ud83d\udcda"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%F0%9F%93%9A"
+    },
+    {
+      "description": "Table name 'caf\\xe9'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "caf\u00e9"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/caf%C3%A9"
+    },
+    {
+      "description": "Table name 'cafe\\u0301'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "cafe\u0301"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/cafe%CC%81"
+    },
+    {
+      "description": "Table name 'a\\u202eb'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "a\u202eb"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/a%E2%80%AEb"
+    },
+    {
+      "description": "Table name 'line\\nbreak'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "line\nbreak"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/line%0Abreak"
+    },
+    {
+      "description": "Table name '_'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "_"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%5F"
+    },
+    {
+      "description": "Table name '__'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "__"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/__"
+    },
+    {
+      "description": "Table name '_id'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "_id"
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/_id"
+    },
+    {
+      "description": "Table name '.'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "."
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%2E"
+    },
+    {
+      "description": "Table name '..'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          ".."
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/%2E%2E"
+    },
+    {
+      "description": "Table name '...'",
+      "input": {
+        "type": "table",
+        "catalog": null,
+        "schema": "PUBLIC",
+        "scope": {
+          "domain": "example.com",
+          "database": "books"
+        },
+        "names": [
+          "..."
+        ]
+      },
+      "urn": "urn:dbcatalog:v1:example.com/books:table:_/PUBLIC/..."
+    }
+  ],
+  "equivalence": [
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/PUBLIC/BOOKS",
+      "b": "URN:DBCATALOG:v1:_:table:_/PUBLIC/BOOKS",
+      "equivalent": true
+    },
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/PUBLIC/a%2Fb",
+      "b": "urn:dbcatalog:v1:_:table:_/PUBLIC/a%2fb",
+      "equivalent": true
+    },
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/PUBLIC/BOOKS",
+      "b": "urn:dbcatalog:v1:_:table:_/PUBLIC/books",
+      "equivalent": false
+    },
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/%5F/t",
+      "b": "urn:dbcatalog:v1:_:table:_/_/t",
+      "equivalent": false
+    },
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/PUBLIC/BOOKS",
+      "b": "urn:dbcatalog:v1:_:table:_/public/BOOKS",
+      "equivalent": false
+    },
+    {
+      "a": "urn:dbcatalog:v1:_:table:_/PUBLIC/caf%C3%A9",
+      "b": "urn:dbcatalog:v1:_:table:_/PUBLIC/cafe%CC%81",
+      "equivalent": false
+    }
+  ],
+  "invalid": [
+    {
+      "value": "urn:db_catalog:v1:_:table:_/_/t",
+      "reason": "Underscore in the namespace identifier"
+    },
+    {
+      "value": "urn:dbcatalog:_:table:_/_/t",
+      "reason": "No version"
+    },
+    {
+      "value": "urn:dbcatalog:V1:_:table:_/_/t",
+      "reason": "Version is case-sensitive"
+    },
+    {
+      "value": "urn:dbcatalog:v1:table:_/_/t",
+      "reason": "No scope"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:Table:_/_/t",
+      "reason": "Type is case-sensitive"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:view:_/_/t",
+      "reason": "No type 'view'"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:table:_/t",
+      "reason": "Segment left out"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:table://t",
+      "reason": "Empty segments in place of the placeholder"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:procedure:_/_/p",
+      "reason": "No specific name segment"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:table:_/_/a b",
+      "reason": "Unencoded space"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:table:_/_/a:b",
+      "reason": "Unencoded colon in a name"
+    },
+    {
+      "value": "urn:dbcatalog:v1:_:table:_/_/\u6ce8\u6587",
+      "reason": "Unencoded non-ASCII characters"
+    },
+    {
+      "value": "urn:dbcatalog:v1:Example.com/books:table:_/_/t",
+      "reason": "Upper case in the domain"
+    },
+    {
+      "value": "urn:dbcatalog:v1:books:table:_/_/t",
+      "reason": "Scope is not a domain, a UUID or the placeholder"
+    }
+  ]
+}
