@@ -38,13 +38,13 @@ The options that matter:
 
 | Option | Meaning |
 | --- | --- |
-| `--info-level=standard` or higher | Needed for keys, unique indexes and foreign keys. `maximum` adds CHECK constraints and triggers. |
+| `--info-level=standard` or higher | Needed for keys, unique indexes and foreign keys. `maximum` adds check constraints and triggers. |
 | `--base-iri=<iri>` | The base of every table, column and link IRI. Set it to the base IRI of the Direct Mapping run that produces your data. The default is `https://example.org/db/`. |
 | `--output-format=<format>` | `turtle` (the default), `ntriples`, `rdfxml`, `jsonld`, `rdfjson`, `trig` or `nquads`. |
 | `--facets=<list>` | `concepts`, `shapes`, or both (the default). `shapes` is the SHACL graph, and `concepts` is a small glossary of the object types. |
 | `--title=<text>` | A label for the database node. |
 
-SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a [GitHub Actions workflow](../.github/workflows/generate-shacl.yml) that runs the command on the SQLite test database bundled in the SchemaCrawler Docker image (version `18.1.0` or newer), and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
+SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a [GitHub Actions workflow](../.github/workflows/generate-shacl.yml) that runs the command on the SQLite test database bundled in the SchemaCrawler Docker image (the shape IRIs described here need a version newer than `18.1.0`), and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
 
 ## Direct Mapping IRIs: The Part That Makes Shapes Useful
 
@@ -58,42 +58,51 @@ Shapes only check data that uses the same names, so they are only as useful as t
 
 The claim is exact, and narrow. The IRIs of a schema are the ones that a Direct Mapping run produces when its base IRI is `<base><schema>/`. The Direct Mapping has no notion of schemas, so that segment is an extension that keeps schemas apart. The shapes describe classes and properties, not rows, and SchemaCrawler produces no data.
 
-Parts of the schema that are not data, such as keys, CHECK constraints and triggers, are named with the `catalog://` identifiers that SchemaCrawler gives every object. Each table, column and foreign key points to its identifier with `sc:identifier` and `skos:exactMatch`.
+For its other names, the output uses the `urn:dbcatalog:` identifiers that SchemaCrawler gives database objects, as the [dbcatalog URN specification](../spec/dbcatalog-v1-urn.md) defines. These name objects such as keys, check constraints and triggers, and also the property shapes of columns and foreign keys, so a shape is never the predicate that it describes:
+
+| Object | Shape | `sh:path` or class |
+| --- | --- | --- |
+| Table | `<base><schema>/<table>` | The same IRI, since an implicit class target needs the shape to be the class |
+| Column | `urn:dbcatalog:v1:_:column:<path>` | `<table>#<column>` |
+| Foreign key | `urn:dbcatalog:v1:_:foreign_key:<path>` | `<table>#ref-<columns>` |
+
+The column and link IRIs are never the subject of a triple, so constraints are not asserted about the predicates of the data. Foreign keys over the same columns share one predicate and so one shape, named by the first of them, and a foreign key with no name has a blank node as its shape. Each table and view points to its identifier with `sc:identifier`, and each column and link shape carries its own.
+
+**One database, one base IRI.** A shapes graph describes one database, from one run, at one base IRI, and shapes graphs of different databases or base IRIs must not be merged. The identifiers do not say which database they belong to, and the paths and queries contain the base IRI, so a merged graph would give one shape several paths.
 
 ## What the Shapes Say
 
 - **Tables** are `rdfs:Class` and `sh:NodeShape` at once, with an implicit class target.
-- **Columns** are property shapes whose IRI is also their path, with `sh:datatype` from the SQL type, `sh:maxCount 1`, `sh:minCount 1` for NOT NULL and primary key columns, and `sh:maxLength` for character columns.
+- **Columns** are property shapes named by the column identifier, whose path is the column IRI, with `sh:datatype` from the SQL type, `sh:maxCount 1`, `sh:minCount 1` for NOT NULL and primary key columns, and `sh:maxLength` for character columns.
 - **Primary keys, unique constraints and unique indexes** are SHACL-SPARQL constraints that report two nodes sharing the same values for the whole key, which handles composite keys.
-- **Foreign keys** are one link property each, with `sh:class` set to the referenced table. A link to a table with a primary key is an IRI, and to a table without one is a blank node, as in the Direct Mapping.
-- **CHECK constraints and triggers** are described as nodes, and do not validate anything.
+- **Foreign keys** are one link property shape each, named by the foreign key identifier, with `sh:class` set to the referenced table. A link to a table with a primary key is an IRI, and to a table without one is a blank node, as in the Direct Mapping.
+- **Check constraints and triggers** are described as nodes, and do not validate anything.
 - **Everything SHACL cannot say** is an annotation in a small `sc:` vocabulary, such as auto-increment, the update and delete rules of a foreign key, and the product and version of the database. The database itself is a node that is both an `owl:Ontology` and a `dcat:Catalog`.
 - **Suggested code names.** Shapes of tables, columns and foreign keys carry `sh:codeIdentifier` with their name, when the name is a valid identifier, so that tools that generate code or queries have a name to use. Names such as `Celebrity Updates` get none, and are not renamed. This is from the SHACL 1.2 Working Draft, and processors that do not know it ignore it.
 
 A foreign key from a generated file, abridged:
 
 ```turtle
-<https://example.org/db/PUBLIC/BOOKS/BOOKAUTHORS#ref-BOOKID>
+<urn:dbcatalog:v1:_:foreign_key:PUBLIC/BOOKS/BOOKAUTHORS/SYS_FK_10127>
     a                sh:PropertyShape;
     sh:path          <https://example.org/db/PUBLIC/BOOKS/BOOKAUTHORS#ref-BOOKID>;
     sh:maxCount      1;
     sh:nodeKind      sh:IRI;
     sh:minCount      1;
     sh:class         <https://example.org/db/PUBLIC/BOOKS/BOOKS>;
-    sc:identifier    <catalog://tables/PUBLIC.BOOKS.BOOKAUTHORS/constraints/SYS_FK_10127>;
-    skos:exactMatch  <catalog://tables/PUBLIC.BOOKS.BOOKAUTHORS/constraints/SYS_FK_10127>;
+    sc:identifier    <urn:dbcatalog:v1:_:foreign_key:PUBLIC/BOOKS/BOOKAUTHORS/SYS_FK_10127>;
     sc:objectType    scc:foreign_key .
 ```
 
 ### Choices That Keep the Shapes Small
 
 - **No inverse path shapes.** The Direct Mapping types every row, so shapes on the inverse path of a link would validate almost nothing. A node that has a link but no type is therefore not reported, which matters only for data that does not come from the Direct Mapping.
-- **No `sh:message`.** A validation report already identifies a shape by its path, its `sh:name` and its `rdfs:label`, so a message would only repeat what the report says, and would be one more string to keep in step with the shape.
+- **No `sh:message`.** A validation report already names the shape and the predicate, and every shape has an `sh:name`, so a message would only repeat what the report says, and would be one more string to keep in step with the shape.
 - **No OWL axioms, and no R2RML.** The output describes data. It does not map to it.
 
 ### A Vocabulary of Object Types
 
-Each description of a database object points to a concept with `sc:objectType`. The `concepts` facet is a small SKOS concept scheme of 14 object types, in the namespace `https://www.schemacrawler.com/ns/concept#` (prefix `scc`): `catalog`, `schema`, `table`, `view`, `column`, `key_column`, `index`, `table_constraint`, `primary_key`, `unique_key`, `check_constraint`, `table_reference`, `foreign_key` and `trigger`. Each has a label, a definition and a place in a hierarchy, so that `primary_key`, `unique_key` and `check_constraint` sit under `table_constraint`. The `sc:` terms are in `https://www.schemacrawler.com/ns/model#`. The definitions are the least certain part, and corrections are welcome.
+Each description of a database object points to a concept with `sc:objectType`. The `concepts` facet is a small SKOS concept scheme of 13 object types, in the namespace `https://www.schemacrawler.com/ns/concept#` (prefix `scc`): `catalog`, `schema`, `table`, `view`, `column`, `key_column`, `index`, `table_constraint`, `primary_key`, `unique_key`, `check_constraint`, `foreign_key` and `trigger`. Each has a label, a definition and a place in a hierarchy, so that `primary_key`, `unique_key` and `check_constraint` sit under `table_constraint`. The `sc:` terms are in `https://www.schemacrawler.com/ns/model#`. The definitions are the least certain part, and corrections are welcome.
 
 ### A Header for Traceability
 
@@ -121,8 +130,8 @@ The closest work is by Ratan Bahadur Thapa and Martin Giese, who rewrite SQL con
 - **Severity.** Every constraint is a violation. Which rules deserve a warning is open.
 - **Names.** System-generated key and foreign key names change when a database is recreated. Names that are not valid identifiers get no `sh:codeIdentifier`, and whether to rename them instead is open.
 - **`sh:codeIdentifier`.** It comes from a Working Draft, and it is not clear whether its use for the names of tables and columns matches the intent of the authors.
-- **`skos:exactMatch`.** It links Direct Mapping IRIs to SchemaCrawler identifiers, and the concept scheme puts real SKOS concepts in the same graph, so SKOS tools may read those links as concept matches.
 - **Schemas.** The Direct Mapping has no schemas. The schema is added to the base IRI, so data matches only when it is produced for each schema with `<base><schema>/` as its base IRI.
+- **One database at a time.** Shapes of different databases or base IRIs cannot be merged. Whether that matters in practice, for example for a catalog of many databases, is open.
 - **A column named `ref-X`** collides with the link predicate of a foreign key on column `X`, which is the same flaw as in the Direct Mapping.
 
 ## Request for Review
