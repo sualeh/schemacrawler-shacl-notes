@@ -292,7 +292,7 @@
         ],
         "specificName": "TOTAL"
       },
-      "urn": "urn:dbcatalog:v1:example.com/books:procedure:_/PUBLIC/TOTAL/TOTAL"
+      "urn": "urn:dbcatalog:v1:example.com/books:procedure:_/PUBLIC/TOTAL/_"
     },
     {
       "description": "Specific name unavailable",

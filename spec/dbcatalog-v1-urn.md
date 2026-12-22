@@ -32,6 +32,8 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 
 A conforming producer creates only URNs that follow sections 3 to 6. A conforming consumer compares URNs as section 7 says.
 
+A `dbcatalog` URN identifies a named position in a logical database, not the lifetime or physical identity of a database object. That position is the resource that the URN names. Distinct objects may receive the same URN where their names, and the metadata available to the producer, do not tell them apart. Section 8 describes the limits.
+
 ## 3. Syntax
 
 ```text
@@ -105,8 +107,8 @@ Rules:
 1. Every path has the number of segments that its type shows. A producer MUST NOT leave out a segment.
 2. Views, materialized views and other table-like objects have the type `table`, so a URN survives a change between them.
 3. Procedures and functions have separate types, because some databases allow one of each with the same name.
-4. The last segment of a routine path is the **specific name**, which tells overloaded routines apart. It is `_` when unavailable. A specific name equal to the routine name is still written.
-5. In a `key_column` type, the key type is that of the key's own URN. For a foreign key, the column is the referencing column. The position of the column in the key is not part of the URN.
+4. The last segment of a routine path is the **specific name**, which distinguishes overloaded routines when the metadata interface provides one. It is written as `_` when it is unavailable, or when it is exactly the same as the routine name, including case. Distinct overloaded routines of one kind and name, without a distinguishing specific name, receive the same URN.
+5. In a `key_column` type, the key type is that of the key's own URN. For a foreign key, the column is the referencing column. The position of a column within a key or index is metadata about its membership, and is not part of the URN.
 6. An object whose own name is unavailable has no URN. The placeholder stands only for the scope, a catalog, a schema or a specific name. This covers unnamed constraints, index expressions, and a catalog or schema that has no name of its own.
 7. A foreign key reference, a view dependency and a similar link are relationships between URNs. They are not expressed in a path.
 
@@ -215,9 +217,8 @@ A producer MUST NOT assign a scope and path to an object other than the one that
 Limits:
 
 - Constraint, index and specific names that a database generates can change when a database is rebuilt, and so can their URNs.
-- Where the specific name is unavailable, overloaded routines of one kind share a URN.
-- Where a database allows two objects of one type and name under one parent, they share a URN.
-- A column listed twice in one key has one key column URN.
+- Distinct database objects that have the same type and names in the same scope receive the same URN. This can happen to overloaded routines when the metadata interface does not give enough information to tell them apart.
+- A key column URN identifies the membership of a named column in a named key or index, not an ordinal position within it.
 - A routine inside a package is named by the routine name and specific name that the metadata interface reports. Package routines that report the same pair share a URN.
 - Local URNs carry no uniqueness guarantee (section 6).
 - Tools that read through different metadata interfaces produce the same URN only if the interfaces report the same names, including which part is the catalog.
