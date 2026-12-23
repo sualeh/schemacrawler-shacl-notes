@@ -219,6 +219,7 @@ Limits:
 - Constraint, index and specific names that a database generates can change when a database is rebuilt, and so can their URNs.
 - Distinct database objects that have the same type and names in the same scope receive the same URN. This can happen to overloaded routines when the metadata interface does not give enough information to tell them apart.
 - A key column URN identifies the membership of a named column in a named key or index, not an ordinal position within it.
+- A column that appears more than once in an index or key has one key column URN. That membership can therefore have more than one position and, in a foreign key, more than one referenced column. The order of key column URNs, as written or listed, carries no meaning.
 - A routine inside a package is named by the routine name and specific name that the metadata interface reports. Package routines that report the same pair share a URN.
 - Local URNs carry no uniqueness guarantee (section 6).
 - Tools that read through different metadata interfaces produce the same URN only if the interfaces report the same names, including which part is the catalog.
