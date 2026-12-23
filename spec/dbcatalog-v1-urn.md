@@ -1,250 +1,211 @@
 # The `dbcatalog` URN Namespace
 
-**Status:** Draft. The namespace identifier `dbcatalog` is **not registered** with IANA.  
-**Version:** `v1`, draft 1, 2026-12-21  
-**Public URL:** <https://www.schemacrawler.com/dbcatalog-urn.html>  
-**Registrant and change controller:** Sualeh Fatehi <sualeh@hotmail.com>, [SchemaCrawler](https://www.schemacrawler.com/)  
-**License:** [Eclipse Public License 2.0](https://www.eclipse.org/legal/epl-2.0/) (`EPL-2.0`)
+**Status:** Revised draft for community review; `dbcatalog` is not claimed to be registered with IANA.
+**Specification version:** `v1`, 2026-12-23
+**Documentation:** [SchemaCrawler specification](https://www.schemacrawler.com/dbcatalog-urn.html) (publication of this revision pending)
+**Proposed registrant and change controller:** Sualeh Fatehi, SchemaCrawler, <sualeh@hotmail.com>
+**License:** Eclipse Public License 2.0 (`EPL-2.0`)
 
-## 1. Scope
+## 1. Purpose and scope
 
-This document defines Uniform Resource Names (URNs) for the objects that relational database metadata describes, such as schemas, tables, columns, constraints and routines. It is independent of any database product or tool.
+The proposed `dbcatalog` URN namespace identifies *named positions* in logical relational database metadata: catalogs, schemas, tables (including views), columns, constraints, indexes, triggers, routines, sequences, synonyms, and memberships of columns in keys or indexes. It is database-product- and metadata-tool-independent. It draws terminology from ISO/IEC 9075 without requiring SQL-standard conformance.
 
-The object model follows the SQL standard, ISO/IEC 9075, where the standard has the concept (section 4.1). This document does not require a database to conform to that standard.
+A URN identifies a position by a logical-database scope, an object kind, and a sequence of stored names. It is not a database connection string, access authorization, resolution endpoint, or guarantee of an object's lifetime identity. Dropping and recreating an object at the same position can reuse its URN. Renaming or moving it changes its URN.
 
-A `dbcatalog` URN names an object by its database, its kind and its position by name. It does not locate the object, grant access to it, or describe it.
+Excluded in `v1`: routine parameters, user-defined types, domains, privileges, users and roles, packages, rows, and values.
 
-Not covered by `v1`: routine parameters, user-defined types, domains, privileges, users and roles, database packages, and rows or values.
+Normative keywords MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are interpreted according to BCP 14 only when capitalized.
 
-## 2. Terms and conformance
+## 2. IANA URN namespace registration template (proposed)
 
-The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
+- **Namespace Identifier:** `dbcatalog` (requested formal NID; subject to availability and review).
+- **Version:** 1 (registration-template revision, distinct from the `v1` NSS syntax version).
+- **Date:** 2026-12-23 (replace with actual submission date).
+- **Registrant:** Sualeh Fatehi, SchemaCrawler; contact: <sualeh@hotmail.com>. **Before submission:** supply a registrant postal address or other complete contact details as requested by the registration template.
+- **Purpose:** Persistent, location-independent naming of positions in relational database metadata, with the lifecycle and collision limitations in Sections 1 and 8.
+- **Syntax:** Sections 3–5 define the namespace-specific string (NSS), its ABNF, and canonical serialization. Optional URN components are not assigned namespace-specific semantics.
+- **Assignment:** Section 6 defines authorized scope assigners, stable scope allocation, and the rules producers apply to database metadata. Registration of this NID does not centrally allocate individual database scopes or object names.
+- **Security and Privacy:** Section 10.
+- **Interoperability:** Section 8 covers name collisions, inconsistent catalog reporting, missing identifiers, Unicode, and case-sensitive identity.
+- **Resolution:** Section 11. No global resolution service is defined.
+- **Documentation:** This specification at the public URL above, once published as a stable revision.
+- **Additional Information:** `v1` is a namespace-internal syntax version, not the registration-template version. The namespace does not imply ISO/IEC 9075 conformance.
+- **Revision Information:** Initial registration; not applicable.
 
-| Term | Meaning |
-| --- | --- |
-| Stored name | The name of an object as the database catalog holds it, without quoting delimiters. In ISO/IEC 9075 terms, the value of the identifier, as the Information Schema (ISO/IEC 9075-11) shows it |
-| Metadata interface | The means by which a name is read, such as a system view or a driver |
-| Scope | The part of a URN that says which database the object belongs to |
-| Placeholder | A single underscore, `_`, standing for a value that is not there |
-| Unavailable | Unknown, unspecified, not supported by the database, empty, or only white space |
-| Producer | Software that creates these URNs |
-| Consumer | Software that stores, compares or interprets them |
-
-A conforming producer creates only URNs that follow sections 3 to 6. A conforming consumer compares URNs as section 7 says.
-
-A `dbcatalog` URN identifies a named position in a logical database, not the lifetime or physical identity of a database object. That position is the resource that the URN names. Distinct objects may receive the same URN where their names, and the metadata available to the producer, do not tell them apart. Section 8 describes the limits.
+**Submission note:** The RFC 8141 community-registration process calls for review of the completed template on the designated URN discussion list and designated-expert review. Verify the current list and instructions before sending.
 
 ## 3. Syntax
+
+Canonical form:
 
 ```text
 urn:dbcatalog:v1:<scope>:<type>:<path>
 ```
 
-The ABNF below follows RFC 5234, with the case-sensitive strings of RFC 7405. `ALPHA`, `DIGIT` and `HEXDIG` are the core rules of RFC 5234. The scheme `urn` and the namespace identifier `dbcatalog` match in any case, as RFC 8141 requires. Everything after them is case-sensitive.
+The following ABNF uses RFC 5234 core rules and RFC 7405 case-sensitive strings. It describes canonical NSSs. The `urn` scheme and `dbcatalog` NID are case-insensitive under RFC 8141; the canonical representation uses lowercase.
 
 ```abnf
-dbcatalog-urn = "urn:dbcatalog:" %s"v1:" scope ":" object
+dbcatalog-urn = %s"urn:dbcatalog:v1:" scope ":" object
 
-scope         = "_" / uuid-scope / domain-scope
-uuid-scope    = 8lchex "-" 4lchex "-" 4lchex "-" 4lchex "-" 12lchex
-domain-scope  = label 1*("." label) "/" name
-label         = 1*(lcalpha / DIGIT / "-")
-lcalpha       = %x61-7A
-lchex         = DIGIT / %x61-66
+scope          = "_" / uuid-scope / domain-scope
+uuid-scope     = 8lchex "-" 4lchex "-" 4lchex "-" 4lchex "-" 12lchex
+domain-scope   = dns-name "/" name
+dns-name       = dns-label *("." dns-label)
+dns-label      = lcalnum / (lcalnum *61(lcalnum / "-") lcalnum)
+lcalnum        = lcalpha / DIGIT
+lcalpha        = %x61-7A
+lchex          = DIGIT / %x61-66
 
-object        = %s"catalog:" name
-              / %s"schema:" optional "/" optional
-              / schema-type ":" schema-path "/" name
-              / routine-type ":" schema-path "/" name "/" optional
-              / table-type ":" schema-path "/" name "/" name
-              / key-type %s":key_column:" schema-path "/" name "/" name "/" name
+object         = %s"catalog:" name
+               / %s"schema:" optional "/" optional
+               / simple-type ":" schema-path "/" name
+               / routine-type ":" schema-path "/" name "/" optional
+               / table-child-type ":" schema-path "/" name "/" name
+               / key-type %s":key_column:" schema-path "/" name "/" name "/" name
 
-schema-path   = optional "/" optional      ; catalog, then schema
-schema-type   = %s"table" / %s"sequence" / %s"synonym"
-routine-type  = %s"procedure" / %s"function" / %s"routine"
-table-type    = %s"column" / %s"trigger" / key-type
-key-type      = %s"primary_key" / %s"unique_key" / %s"foreign_key"
-              / %s"check_constraint" / %s"table_constraint" / %s"index"
-
-optional      = "_" / name
-name          = 1*(unreserved / pct-encoded)   ; see section 5
-unreserved    = ALPHA / DIGIT / "-" / "." / "_" / "~"
-pct-encoded   = "%" HEXDIG HEXDIG
+schema-path    = optional "/" optional
+simple-type    = %s"table" / %s"sequence" / %s"synonym"
+routine-type   = %s"procedure" / %s"function" / %s"routine"
+table-child-type = %s"column" / %s"trigger" / key-type
+key-type       = %s"primary_key" / %s"unique_key" / %s"foreign_key"
+               / %s"check_constraint" / %s"table_constraint" / %s"index"
+optional       = "_" / name
+name           = 1*(unreserved / pct-encoded)
+unreserved     = ALPHA / DIGIT / "-" / "." / "_" / "~"
+pct-encoded    = "%" HEXDIG HEXDIG
 ```
 
-In a path, `/` separates names. Outside names, `:` separates the parts of the URN. Neither character ever appears unencoded inside a name.
+**Semantic restrictions beyond ABNF:**
 
-A `name` is never the single character `_`. An underscore standing alone is always the placeholder (section 5.3).
-
-r-components, q-components and f-components (RFC 8141, section 2.3) have no meaning in this namespace. Producers MUST NOT add them.
+1. A `name` MUST NOT be the literal `_`, `.` or `..`; these three stored names use the exceptional encodings in Section 5.3.
+2. A canonical `name` MUST NOT percent-encode unreserved bytes except for those three exceptional complete names. Hexadecimal digits in percent triplets MUST be uppercase.
+3. DNS labels MUST be valid DNS/IDNA A-labels where applicable, 1–63 octets each, with a domain length and form valid for DNS; labels MUST NOT begin or end with `-`. ABNF alone does not fully validate DNS/IDNA or UUID semantics.
+4. A UUID scope MUST be a valid RFC 9562 UUID in lowercase canonical text, not merely a string matching the ABNF.
+5. The first two optional path segments are the catalog and schema, respectively. All required object-name segments MUST be present and non-placeholder.
+6. A `schema` path may end in `_` for an unavailable schema name. A routine's final specific-name segment may be `_`.
+7. Producers MUST NOT append r-, q-, or f-components. Their namespace-specific semantics are undefined; consumers MUST follow RFC 8141 when handling them, rather than treating them as part of the object path.
 
 ## 4. Object types and paths
 
-`C` is the catalog name and `S` the schema name. Either is `_` when unavailable.
+`C` is the catalog and `S` the schema. `_` denotes an unavailable value in permitted positions.
 
-| Type | Path | Names the |
+| Type | Path | Meaning |
 | --- | --- | --- |
-| `catalog` | `catalog` | Catalog |
-| `schema` | `C/S` | Schema, named or not |
-| `table` | `C/S/table` | Table or view of any kind |
-| `column` | `C/S/table/column` | Column of a table or view |
-| `primary_key` | `C/S/table/constraint` | Primary key |
-| `unique_key` | `C/S/table/constraint` | Unique or alternate key constraint |
-| `foreign_key` | `C/S/table/constraint` | Foreign key, on the referencing table |
+| `catalog` | `catalog` | Named catalog |
+| `schema` | `C/S` | Schema, including unnamed schema |
+| `table` | `C/S/table` | Base table, view, materialized view, or other table-like object |
+| `column` | `C/S/table/column` | Column of a table-like object |
+| `primary_key` | `C/S/table/constraint` | Primary-key constraint |
+| `unique_key` | `C/S/table/constraint` | Unique-key constraint |
+| `foreign_key` | `C/S/table/constraint` | Foreign key on referencing table |
 | `check_constraint` | `C/S/table/constraint` | CHECK constraint |
-| `table_constraint` | `C/S/table/constraint` | Constraint of any other or unknown kind |
-| `index` | `C/S/table/index` | Index |
-| `trigger` | `C/S/table/trigger` | Trigger |
-| `<key type>:key_column` | `C/S/table/key/column` | Column within a key or index |
-| `procedure` | `C/S/routine/specific` | Procedure |
-| `function` | `C/S/routine/specific` | Function |
-| `routine` | `C/S/routine/specific` | Routine whose kind is unknown |
+| `table_constraint` | `C/S/table/constraint` | Other or unknown table constraint |
+| `index` | `C/S/table/index` | Named index |
+| `trigger` | `C/S/table/trigger` | Named trigger |
+| `<key type>:key_column` | `C/S/table/key/column` | Membership of named column in named key/index |
+| `procedure`, `function`, `routine` | `C/S/routine/specific` | Routine with optional distinguishing specific name |
 | `sequence` | `C/S/sequence` | Sequence |
 | `synonym` | `C/S/synonym` | Synonym or alias |
 
 Rules:
 
-1. Every path has the number of segments that its type shows. A producer MUST NOT leave out a segment.
-2. Views, materialized views and other table-like objects have the type `table`, so a URN survives a change between them.
-3. Procedures and functions have separate types, because some databases allow one of each with the same name.
-4. The last segment of a routine path is the **specific name**, which distinguishes overloaded routines when the metadata interface provides one. It is written as `_` when it is unavailable, or when it is exactly the same as the routine name, including case. Distinct overloaded routines of one kind and name, without a distinguishing specific name, receive the same URN.
-5. In a `key_column` type, the key type is that of the key's own URN. For a foreign key, the column is the referencing column. The position of a column within a key or index is metadata about its membership, and is not part of the URN.
-6. An object whose own name is unavailable has no URN, **except a schema**. So an unnamed constraint and an index expression have none, and a catalog with no name has no `catalog` URN. A schema with no name has a `schema` URN, because it can hold objects. Its name is written as `_`, as in `schema:shop/_` or `schema:_/_`. Otherwise, the placeholder stands only for an unavailable scope or specific name, or for an unavailable catalog or schema in a path.
-7. A foreign key reference, a view dependency and a similar link are relationships between URNs. They are not expressed in a path.
+1. Every path MUST contain exactly the segments shown. A producer MUST NOT omit segments.
+2. Table-like objects use `table` irrespective of their subtype; changing from table to view need not change the URN.
+3. Procedure and function are distinct types. `routine` is used only when the metadata does not identify the kind.
+4. The final routine segment is the stored *specific name* when provided and different from the routine name (including case); otherwise it is `_`. Overloads with no distinguishing specific names can collide.
+5. A key-column URN uses the key's type and the *referencing* column for a foreign key. Membership order is metadata, not part of the identifier.
+6. An object with no available own name MUST NOT receive a URN, except an unnamed schema. An expression in an index does not receive a key-column URN unless it is reported as a named column.
+7. Foreign-key references, dependencies, and other relationships are edges between identified objects, not additional path segments.
+8. `index` and `synonym` are database-product concepts rather than SQL/Foundation object kinds. Trigger and constraint placement under a table is a deliberate namespace convention, not a claim that the SQL standard defines their naming scopes this way.
 
-### 4.1 Relationship to ISO/IEC 9075
+## 5. Stored names and encoding
 
-| Type | ISO/IEC 9075-2 concept |
-| --- | --- |
-| `catalog` | Catalog |
-| `schema` | SQL-schema |
-| `table` | Table: base table or viewed table |
-| `column` | Column |
-| `primary_key`, `unique_key` | Unique constraint, with or without `PRIMARY KEY` |
-| `foreign_key` | Referential constraint |
-| `check_constraint` | Table check constraint |
-| `table_constraint` | Table constraint |
-| `trigger` | Trigger |
-| `procedure`, `function`, `routine` | SQL-invoked routine. The specific name is that of the standard |
-| `sequence` | Sequence generator |
-| `index`, `synonym` | None. These are common in database products but are not part of the standard |
+### 5.1 Name source
 
-`key_column` types correspond to the columns that a constraint names, and for indexes have no counterpart.
+A producer MUST use the stored name reported by the database catalog, without SQL quoting delimiters added by an interface. Case, internal and meaningful leading/trailing whitespace, punctuation, and Unicode code-point sequence MUST be preserved. Producers MUST NOT fold case, normalize Unicode, or treat qualified names as a single segment. Interface-added padding and SQL quoting syntax are not part of the stored name. A name that cannot be represented as well-formed Unicode has no URN.
 
-ISO/IEC 9075 identifies a trigger and a constraint by a name within a schema. This namespace places them below their table, because many database products require their names to be unique only there, or not at all.
+### 5.2 Canonical encoding
 
-### 4.2 Versions of this object model
+Encode the stored Unicode string as UTF-8. Emit ASCII unreserved bytes (`A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, `~`) literally, and all other bytes as `%HH` with uppercase hexadecimal. A space is `%20`, never `+`; slash `%2F`, colon `%3A`, percent `%25`, dollar `%24`, hash `%23`. An unencoded non-ASCII character is invalid in canonical form.
 
-The types are those of this document. A later edition of ISO/IEC 9075 does not change them.
+### 5.3 Complete-name exceptions
 
-## 5. Names
+When the *entire stored name* is `_`, `.`, or `..`, encode it as `%5F`, `%2E`, or `%2E%2E`, respectively. This distinguishes `_` from a placeholder and avoids path-step ambiguity. Embedded occurrences are ordinary: `_id`, `a.b`, and `...` retain unreserved characters. Consumers MUST NOT decode these encodings and then compare the resulting URI text as if it were the original identifier.
 
-### 5.1 Which name
+## 6. Scope assignment
 
-A producer MUST use the stored name.
+Scope identifies a *logical database*, not a server, connection, credential, or instant in time.
 
-- **Case MUST be kept as the database holds it.** A producer MUST NOT fold case. ISO/IEC 9075 folds a regular (unquoted) identifier to upper case and keeps the case of a delimited (quoted) one, but products differ. PostgreSQL, for example, stores an unquoted `Books` as `books`, Oracle stores it as `BOOKS`, and a quoted `"Books"` is stored as `Books`. Where a database matches names without regard to case, the case in its catalog is used, not the case typed in a query.
-- **Quoting delimiters MUST NOT be added.** `"`, `` ` `` and `[ ]` around a name in SQL are syntax, not part of the name. A producer MUST remove delimiters that a metadata interface adds. A character that is part of the stored name, including a quote or bracket, MUST be kept.
-- **Qualified names MUST NOT be used as one name.** The catalog, schema and object each have their own segment. A dot in a segment is part of that name.
-- **White space MUST be kept**, including leading and trailing spaces that are part of the stored name. Padding that a metadata interface adds, and that is not part of the stored name, is not part of the name.
-- **Unicode normalization MUST NOT be applied.** Two names that differ only in normalization form are different names, because a database can hold both.
+- **Domain scope:** `<controlled-dns-domain>/<assigned-database-name>`, e.g., `example.com/books`. The assigner MUST control the domain at assignment time, MUST choose a stable database name within it, and MUST avoid assigning the same scope to unrelated databases. Internationalized domain labels use lowercase IDNA A-labels, without a trailing dot.
+- **UUID scope:** A valid RFC 9562 UUID, generated once for the logical database and retained across changes of server or physical location. The UUID MUST NOT be regenerated merely because a metadata client reconnects.
+- **Local scope:** `_` indicates that no stable scope is available. Such URNs are local to the containing metadata description and MUST NOT be asserted globally unique or equated across independent descriptions.
 
-A name that is not well-formed Unicode, such as one with an unpaired surrogate, has no URN. Replacing characters would let two names share a URN.
+The assigner MUST NOT recycle a scope for an unrelated logical database, including after domain ownership changes. Deliberately corresponding test and production databases MAY share a scope if the assigner intends corresponding named positions to have the same identifiers. A scope MUST NOT contain credentials or connection strings.
 
-### 5.2 Encoding
+**Operational recommendation:** For cross-tool exchange, prefer a domain or UUID scope; reserve `_` for explicitly local datasets. Record scope provenance alongside exported metadata.
 
-To encode a name:
+## 7. URN equivalence and canonical serialization
 
-1. Take the characters of the stored name as UTF-8 bytes.
-2. Write each byte that is an `unreserved` character (`A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, `~`) as itself.
-3. Write every other byte as `%` followed by two uppercase hexadecimal digits.
+URN-equivalence is defined by RFC 8141, Section 3. The `urn` scheme and `dbcatalog` NID compare case-insensitively; percent-triplet hexadecimal digit case is insignificant. Other characters, including `v1`, type labels, scope, and name characters, are case-sensitive. Percent-encoded bytes are not decoded for URN-equivalence.
 
-This gives exactly one encoding for each name. A producer MUST NOT percent-encode an unreserved character, except as section 5.3 requires. So a space is `%20` (never `+`), a slash `%2F`, a colon `%3A`, a percent sign `%25`, `$` is `%24` and `#` is `%23`.
+Producers MUST emit the canonical lowercase prefix `urn:dbcatalog`, lowercase fixed tokens, and uppercase percent-triplet hexadecimal digits. Consumers MUST NOT apply database collation, Unicode normalization, or URI percent-decoding to equate different URNs. Canonical producer serialization is stricter than the equivalence rules applicable to received URNs.
 
-The URN is ASCII. A string with unencoded non-ASCII characters is not a `dbcatalog` URN. Software MAY show a decoded form to people, but MUST NOT exchange or compare it as the identifier.
+## 8. Uniqueness, persistence, and interoperability limits
 
-### 5.3 Names that must be encoded in full
+A URN identifies a named position rather than the physical identity or lifetime of an object. Renaming/moving changes the position; dropping/recreating at the same position reuses the identifier. Generated names can change after rebuilds. Distinct objects can collide when the metadata interface does not report enough distinguishing names, particularly overloaded routines and package routines. Key-column membership URNs do not encode ordinal position, repeated membership, or referenced-column identity. Different interfaces may disagree on whether a name belongs to the catalog or schema segment. A local `_` scope has no cross-description identity guarantee.
 
-| Stored name | Written as | Reason |
-| --- | --- | --- |
-| `_` | `%5F` | An unencoded `_` is the placeholder |
-| `.` | `%2E` | Software may read it as a path step |
-| `..` | `%2E%2E` | Software may read it as a path step |
+**Producer guidance:** If a collision is detected, do not silently claim the URNs uniquely distinguish the colliding objects. Report the ambiguity in surrounding metadata. Do not invent synthetic names that violate the stored-name rule.
 
-Longer names that contain these characters, such as `_id`, `a.b` or `...`, are not affected.
+## 9. Versioning
 
-Generic URI software may decode these three forms, because it treats `_` and `.` as unreserved (RFC 3986, section 6.2.2.2). That would change the object named. Consumers MUST NOT do so.
-
-## 6. Scope
-
-The scope says which **logical database** the object belongs to. It does not identify a server, a connection or a moment in time.
-
-| Form | Example | Use |
-| --- | --- | --- |
-| Domain and database | `example.com/books` | The assigner controls the domain |
-| UUID | `0b9f4c1e-6a2d-4f7b-9c31-5e8a2d4b7f10` | No suitable domain |
-| Placeholder | `_` | Scope unavailable |
-
-- A domain MUST be a DNS name in lower case, with internationalized labels as A-labels, and without a trailing dot. The assigner MUST control it when assigning the scope.
-- The database part is chosen by the assigner and encoded as section 5 says. It need not be the catalog name.
-- A UUID (RFC 9562) MUST be written in lower case, generated once, and kept with the database.
-- An assigner MUST NOT reuse a scope for an unrelated database, including after a domain changes hands.
-- Copies of one logical database, such as test and production, MAY share a scope if the assigner intends their objects to have the same names.
-- A scope MUST NOT contain a password, a user name, or a connection string.
-
-A URN with the scope `_` is **local**. It is unique only within the description that contains it. It MUST NOT be presented as globally unique or persistent, and a consumer MUST NOT conclude that equal local URNs from different sources name the same object. Giving a database a scope later creates new URNs.
-
-## 7. Equivalence
-
-URN-equivalence follows RFC 8141, section 3, with no further rules:
-
-| Part | Case |
-| --- | --- |
-| `urn` and `dbcatalog` | Not significant |
-| Hexadecimal digits in `%XX` | Not significant |
-| Everything else, including `v1`, scope, type and names | **Significant** |
-
-Percent-encoding is not decoded before comparison. To compare two URNs, lower the case of `urn:dbcatalog`, raise the case of the hexadecimal digits, and compare the strings exactly.
-
-So `...:table:_/PUBLIC/Books` and `...:table:_/PUBLIC/BOOKS` are different URNs, even for a database that ignores case. The canonical form, which producers MUST write, has `urn:dbcatalog` in lower case and uppercase hexadecimal digits.
-
-## 8. Uniqueness, persistence and limits
-
-A URN identifies a **named position**: a kind of object, under these names, in this scope. A renamed or moved object has a new URN. An object dropped and created again under the same name has the same URN.
-
-A producer MUST NOT assign a scope and path to an object other than the one that the database holds under those names.
-
-Limits:
-
-- Constraint, index and specific names that a database generates can change when a database is rebuilt, and so can their URNs.
-- Distinct database objects that have the same type and names in the same scope receive the same URN. This can happen to overloaded routines when the metadata interface does not give enough information to tell them apart.
-- A key column URN identifies the membership of a named column in a named key or index, not an ordinal position within it.
-- A column that appears more than once in an index or key has one key column URN. That membership can therefore have more than one position and, in a foreign key, more than one referenced column. The order of key column URNs, as written or listed, carries no meaning.
-- A routine inside a package is named by the routine name and specific name that the metadata interface reports. Package routines that report the same pair share a URN.
-- Local URNs carry no uniqueness guarantee (section 6).
-- Tools that read through different metadata interfaces produce the same URN only if the interfaces report the same names, including which part is the catalog.
-
-## 9. Versions and new types
-
-`v1` is the version of this syntax. New object types MAY be added to `v1` by a revision of this document, if no existing URN changes its meaning or form. A change to the syntax, the encoding or the meaning of an existing type MUST use a new version. A consumer MUST NOT guess the meaning of a version or type that it does not know.
+`v1` denotes this NSS syntax and object model. New types MAY be added through a published revision only if existing URNs retain their syntax and meaning. Any change to the syntax, encoding, or meaning of an existing type MUST use a new NSS version. Consumers MUST NOT infer semantics for unknown versions or types. The IANA registration-template `Version` field tracks revisions to the registration record separately.
 
 ## 10. Security and privacy
 
-- A URN discloses names. Names can reveal what a system holds, such as a table of medical records. Treat URNs with the same care as the schema.
-- Names are untrusted input. A consumer that decodes a name MUST NOT put it into SQL, a file path, HTML or a command without the escaping that the use requires.
-- Different names can look alike (confusable characters) and decoded names can contain invisible or right-to-left control characters. A display of decoded names SHOULD make these visible.
-- A URN grants no access and proves nothing about the object or its source.
+URNs disclose database object names, potentially revealing sensitive application structure. Names are untrusted input: decoding a URN does not make a name safe for SQL, HTML, commands, or filesystem paths. Confusable Unicode, invisible characters, and bidirectional controls can mislead displays; user interfaces SHOULD make them apparent. A URN grants no access, attests no provenance, and does not prove that an object exists.
 
 ## 11. Resolution
 
-No resolution service is defined. A consumer resolves a URN, if it needs to, against metadata that it already holds.
+No global resolution service or resolver protocol is defined. A consumer MAY map a URN to metadata already available to it, using the applicable scope and stored names. Resolution may fail because the scope is unknown, the object was renamed or dropped, or the metadata interface cannot distinguish objects.
 
-## 12. References
+## 12. Examples (illustrative)
 
-Normative: RFC 8141 (URNs), RFC 3986 (URIs), RFC 3629 (UTF-8), RFC 5234 and RFC 7405 (ABNF), RFC 9562 (UUIDs), BCP 14.
+```text
+urn:dbcatalog:example.com/books:table:_/PUBLIC/BOOKS
+urn:dbcatalog:example.com/books:column:_/PUBLIC/BOOKS/TITLE
+urn:dbcatalog:example.com/books:primary_key:_/PUBLIC/BOOKS/PK_BOOKS
+urn:dbcatalog:example.com/books:primary_key:key_column:_/PUBLIC/BOOKS/PK_BOOKS/ID
+urn:dbcatalog:example.com/books:schema:_/_
+urn:dbcatalog:example.com/books:table:_/PUBLIC/%5F
+urn:dbcatalog:example.com/books:table:_/PUBLIC/%2E
+urn:dbcatalog:example.com/books:table:_/PUBLIC/Caf%C3%A9
+urn:dbcatalog:example.com/books:function:_/PUBLIC/SEARCH/SEARCH_INT
+urn:dbcatalog:example.com/books:function:_/PUBLIC/SEARCH/_
+```
 
-Informative:
+The example domain and names are illustrative, not assigned production identifiers. In the `table` examples, `%5F` and `%2E` are actual stored names `_` and `.`, not placeholders.
 
-- ISO/IEC 9075-1:2023, Database languages SQL, Part 1: Framework (SQL/Framework)
-- ISO/IEC 9075-2:2023, Part 2: Foundation (SQL/Foundation)
-- ISO/IEC 9075-11:2023, Part 11: Information and Definition Schemas (SQL/Schemata)
+## 13. References
+
+**Normative:** [RFC 8141](https://www.rfc-editor.org/rfc/rfc8141.html) (URNs); [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.html) (URIs); [RFC 3629](https://www.rfc-editor.org/rfc/rfc3629.html) (UTF-8); [RFC 5234](https://www.rfc-editor.org/rfc/rfc5234.html) and [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) (ABNF); [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html) (UUIDs); [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.html) (BCP 14).
+
+**Informative:** ISO/IEC 9075-1:2023 (Framework); ISO/IEC 9075-2:2023 (Foundation); ISO/IEC 9075-11:2023 (Information and Definition Schemas).
+
+---
+
+# Review notes and decisions before submission
+
+1. **Registration completeness (high):** Publish a stable document URL and complete registrant contact details. Use the actual submission date.
+2. **ABNF errors (high, corrected):** The original grammar did not include `table` as an object type, put routine segments in the wrong pattern, and omitted the required table name from `key_column`'s effective path. Corrected above.
+3. **UUID validity (medium, clarified):** Grammar checks spelling only; semantic validation against RFC 9562 remains necessary.
+4. **Domain validation (medium, clarified):** The earlier `label` accepted leading/trailing hyphens. The new grammar restricts this, with DNS/IDNA validation additionally required.
+5. **Placeholder vs stored name (high, clarified):** A literal `_` is a placeholder only in permitted positions. The actual stored name `_` is `%5F`.
+6. **Local scope (design choice, still open):** Decide whether to retain `_` in a namespace intended for persistent, global identification. This draft retains it but explicitly limits cross-source identity claims. An alternative is to require a UUID/domain for exchanged URNs and use local identifiers outside the namespace.
+7. **Ambiguous object names (design choice, still open):** Retaining collisions makes the scheme usable with incomplete metadata but prevents uniqueness for certain objects. Consider whether an additional stable disambiguator is needed in a future version.
+8. **Table and view unification (design choice, retained):** This deliberately favors stable named positions over exact SQL object kind. Document this as a namespace convention.
+9. **Scope ownership (medium):** A domain-based scope requires a durable allocation policy. Consider documenting the database-name allocation registry maintained by each domain controller.
+10. **Normative components (medium, clarified):** Do not claim r/q/f components are syntactically impossible under RFC 8141. Instead, disallow their production and leave their namespace-specific semantics undefined.
+11. **Interoperability (medium):** Add implementation tests for encoded delimiters, case, Unicode normalization, duplicate memberships, overloaded routines, and unavailable catalog/schema fields.
+12. **Formal NID review (high):** Confirm that `dbcatalog` is available and that the community-registration route is appropriate before representing it as an approved namespace.
+
+**Assessment:** Ready for technical/community review after the highlighted policy choices and registration details are settled; not yet a final submission.
