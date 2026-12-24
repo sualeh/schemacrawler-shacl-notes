@@ -13,7 +13,8 @@ urn:dbcatalog:v1:example.com/books:column:_/PUBLIC/BOOKS/TITLE
 | File | Content |
 | --- | --- |
 | [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) | The specification (normative) |
-| [registration-template.md](registration-template.md) | IANA registration request (draft) |
+| [registration-template.md](registration-template.md) | IANA URN namespace registration template (draft) |
+| [submission-checklist.md](submission-checklist.md) | Steps before and during submission |
 | [examples.md](examples.md) | Examples by database and by edge case |
 | [test-vectors.json](test-vectors.json) | Names and their URNs, equivalence and invalid cases |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
