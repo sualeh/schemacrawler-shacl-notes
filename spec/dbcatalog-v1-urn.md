@@ -58,7 +58,7 @@ dbcatalog-urn = "urn:dbcatalog:" %s"v0:" scope ":" object
 scope = "*" / uuid-scope / domain-scope
 uuid-scope = 8lchex "-" 4lchex "-" 4lchex "-" 4lchex "-" 12lchex
 domain-scope = dns-name "/" name
-dns-name = dns-label *("." dns-label)
+dns-name = dns-label 1*("." dns-label)
 dns-label = lcalnum / (lcalnum *61(lcalnum / "-") lcalnum)
 lcalnum = lcalpha / DIGIT
 lcalpha = %x61-7A
@@ -218,7 +218,7 @@ The scope says which **logical database** the object belongs to. It does not ide
 | UUID | `0b9f4c1e-6a2d-4f7b-9c31-5e8a2d4b7f10` | No suitable domain |
 | Placeholder | `*` | Local use |
 
-- A domain MUST be a DNS name in lower case, with internationalized labels as A-labels, and without a trailing dot. No label may start or end with a hyphen. The assigner MUST control the domain when assigning the scope.
+- A domain MUST be a DNS name of at least two labels, in lower case, with internationalized labels as A-labels, and without a trailing dot. No label may start or end with a hyphen. The assigner MUST control the domain when assigning the scope.
 - The database part is chosen by the assigner and encoded as section 5 says. It need not be the catalog name.
 - A UUID (RFC 9562) MUST be written in lower case, generated once, and kept with the database.
 - An assigner MUST NOT reuse a scope for an unrelated database, including after a domain changes hands. Assigners SHOULD record where a scope came from, for exchange.
@@ -254,6 +254,8 @@ Percent-encoding is not decoded before comparison. To compare two URNs, remove a
 
 So `...:table:*/PUBLIC/Books` and `...:table:*/PUBLIC/BOOKS` are different URNs, even for a database that ignores case. Producers MUST write `urn:dbcatalog` in lower case and uppercase hexadecimal digits.
 
+Only the canonical form (section 3) may be written to an RDF graph, because RDF compares IRIs character by character.
+
 ## 8. Uniqueness, persistence and limits
 
 A URN identifies a **named position**: a kind of object, under these names, in this scope. A renamed or moved object has a new URN. An object dropped and created again under the same name has the same URN.
@@ -265,7 +267,8 @@ Limits:
 - Producers SHOULD NOT create URNs for objects with system-generated names (section 4.1), since those names can change when a database is rebuilt.
 - When `*` replaces a non-distinguishing constraint or index name, distinct objects may receive the same URN.
 - Distinct database objects that have the same type and names in the same scope receive the same URN. This can happen to overloaded routines when the metadata interface does not give enough information to tell them apart.
-- A key column URN identifies the membership of a named column in a named key or index, not an ordinal position, repeated occurrences or the referenced column.
+- A key column URN identifies the membership of a named column in a named key or index, not an ordinal position, repeated occurrences or the referenced column. For example, in a foreign key `(a, a)` that references `(x, y)`, both memberships have the URN of column `a` in that key, so the pairing with `x` and `y` is not recorded.
+- A producer that cannot determine the kind of a constraint or routine writes `table_constraint` or `routine`. The same object can then have a different URN from a better-informed producer. A producer SHOULD use the specific type whenever it can determine it.
 - A routine inside a package is named by the routine name and specific name that the metadata interface reports. Package routines that report the same pair share a URN.
 - Producers SHOULD report known collisions in accompanying metadata, and MUST NOT invent names to hide them.
 - Local URNs carry no uniqueness guarantee (section 6).

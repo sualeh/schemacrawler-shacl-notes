@@ -917,6 +917,10 @@
       "reason": "Scope is not a domain, a UUID or the placeholder"
     },
     {
+      "value": "urn:dbcatalog:v0:books-server/books:table:*/*/t",
+      "reason": "A domain needs at least two labels"
+    },
+    {
       "value": "urn:dbcatalog:v0:_:table:*/*/t",
       "reason": "An underscore is not a scope"
     },

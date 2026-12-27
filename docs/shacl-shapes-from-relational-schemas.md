@@ -57,7 +57,7 @@ The claim is exact, and narrow. The IRIs of a schema are the ones that a Direct 
 
 ### Using Ontop
 
-[Ontop](https://ontop-vkg.org/)'s bootstrap mode produces these IRIs for tables, columns and foreign keys, within one schema. Kurt Cagle tested this with Ontop 5.5.0, on a small H2 database, against shapes from SchemaCrawler 18.1.0. Table, column and foreign key IRIs were identical, including names with spaces and `%`, and composite keys. To use it:
+[Ontop](https://ontop-vkg.org/)'s bootstrap mode produces these IRIs for tables, columns and foreign keys, within one schema. Kurt Cagle tested this with Ontop 5.5.0, on a small H2 database, against shapes from SchemaCrawler 18.1.1. Table, column and foreign key IRIs were identical, including names with spaces and `%`, and composite keys. To use it:
 
 1. Set Ontop's base IRI to the full schema path, `<base><schema>/`, or `<base><catalog>/<schema>/` where the database reports a catalog.
 2. Handle one schema at a time. The bootstrapped mapping covers every schema that Ontop can see, so divide it by schema. Without this, Ontop drops the schema, so tables with the same name in two schemas become one class.
@@ -74,7 +74,7 @@ For its other names, the output uses the `urn:dbcatalog:` identifiers that Schem
 | Foreign key | `<table>#shape:ref-<columns>` | `<table>#ref-<columns>` |
 | Primary key, unique constraint or unique index | `<table>#unique:<columns>` | None; its SPARQL query names the column IRIs |
 
-The column and link IRIs are never the subject of a triple, so constraints are not asserted about the predicates of the data. Foreign keys over the same columns share one predicate and so one shape, and a foreign key or key with no name still has a shape name. Each table, view and shape points to the identifier of its database object with `sc:identifier`.
+The column and link IRIs are never the subject of a triple, so constraints are not asserted about the predicates of the data. Foreign keys over the same columns share one predicate and so one shape, and a foreign key or key with no name still has a shape name. Each table, view and shape points to the identifier of its database object with `sc:identifier`, except where the database generated the object's name.
 
 **One database, one base IRI.** A shapes graph describes one database, from one run, at one base IRI. Shape names, paths and queries contain the base IRI, so graphs with different base IRIs can be combined. Runs with the same base IRI, such as two snapshots of one database, give their shapes the same names, so each belongs in its own named graph. Nodes named by identifiers, which are the key columns, check constraints and triggers, are shared between combined graphs unless each run has its own `--database-scope`.
 
@@ -88,7 +88,7 @@ The column and link IRIs are never the subject of a triple, so constraints are n
 - **Everything SHACL cannot say** is an annotation in a small `sc:` vocabulary, such as auto-increment, the update and delete rules of a foreign key, and the product and version of the database. The database itself is a node that is both an `owl:Ontology` and a `dcat:Catalog`.
 - **Suggested code names.** Shapes of tables, columns and foreign keys carry `sh:codeIdentifier` with their name, when the name is a valid identifier, so that tools that generate code or queries have a name to use. Names such as `Celebrity Updates` get none, and are not renamed. This is from the SHACL 1.2 Working Draft, and processors that do not know it ignore it.
 
-A foreign key from a generated file, abridged:
+A foreign key from a generated file, abridged. The database generated the name of this key, so it has no `sc:identifier`:
 
 ```turtle
 <https://example.org/db/PUBLIC/BOOKS/BOOKAUTHORS#shape:ref-BOOKID>
@@ -98,7 +98,6 @@ A foreign key from a generated file, abridged:
     sh:nodeKind      sh:IRI;
     sh:minCount      1;
     sh:class         <https://example.org/db/PUBLIC/BOOKS/BOOKS>;
-    sc:identifier    <urn:dbcatalog:v0:*:foreign_key:PUBLIC/BOOKS/BOOKAUTHORS/SYS_FK_10127>;
     sc:objectType    scc:foreign_key .
 ```
 
