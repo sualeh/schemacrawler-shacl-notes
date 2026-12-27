@@ -6,30 +6,31 @@ These are illustrations. [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) is normative
 
 | Style | Object | URN |
 | --- | --- | --- |
-| Schema only (such as Oracle) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v1:example.com/books:table:_/LIBRARY/BOOKS` |
-| Catalog and schema (such as PostgreSQL, SQL Server) | Table `books` in `shop.public` | `urn:dbcatalog:v1:example.com/books:table:shop/public/books` |
-| Catalog only (such as MySQL) | Table `books` in `shop` | `urn:dbcatalog:v1:example.com/books:table:shop/_/books` |
-| Catalog only (such as MySQL) | Schema with no name | `urn:dbcatalog:v1:example.com/books:schema:shop/_` |
-| Neither (such as SQLite) | Table `books` | `urn:dbcatalog:v1:_:table:_/_/books` |
-| Neither (such as SQLite) | Schema with no name | `urn:dbcatalog:v1:_:schema:_/_` |
+| Schema only (such as Oracle, PostgreSQL) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v0:example.com/books:table:*/LIBRARY/BOOKS` |
+| Catalog and schema (such as SQL Server) | Table `books` in `shop.dbo` | `urn:dbcatalog:v0:example.com/books:table:shop/dbo/books` |
+| Catalog only (such as MySQL) | Table `books` in `shop` | `urn:dbcatalog:v0:example.com/books:table:shop/*/books` |
+| Catalog only (such as MySQL) | Schema with no name | `urn:dbcatalog:v0:example.com/books:schema:shop/*` |
+| Neither (such as SQLite) | Table `books` | `urn:dbcatalog:v0:*:table:*/*/books` |
+| Neither (such as SQLite) | Schema with no name | `urn:dbcatalog:v0:*:schema:*/*` |
 
 ## By object type
 
-For a database with the scope `example.com/books`, schema `PUBLIC` and no catalog. Each URN starts with `urn:dbcatalog:v1:example.com/books:`.
+For a database with the scope `example.com/books`, schema `PUBLIC` and no catalog. Each URN starts with `urn:dbcatalog:v0:example.com/books:`.
 
 | Object | Rest of the URN |
 | --- | --- |
-| Schema | `schema:_/PUBLIC` |
-| Table or view | `table:_/PUBLIC/BOOKS` |
-| Column | `column:_/PUBLIC/BOOKS/TITLE` |
-| Primary key | `primary_key:_/PUBLIC/BOOKS/PK_BOOKS` |
-| Column of the primary key | `primary_key:key_column:_/PUBLIC/BOOKS/PK_BOOKS/ID` |
-| Foreign key | `foreign_key:_/PUBLIC/BOOKS/FK_PUBLISHER` |
-| Index | `index:_/PUBLIC/BOOKS/PK_BOOKS` |
-| Trigger | `trigger:_/PUBLIC/BOOKS/TRG_AUDIT` |
-| Function with a specific name | `function:_/PUBLIC/TOTAL/TOTAL_16423` |
-| Procedure without a specific name | `procedure:_/PUBLIC/TOTAL/_` |
-| Sequence | `sequence:_/PUBLIC/BOOK_ID_SEQ` |
+| Schema | `schema:*/PUBLIC` |
+| Table or view | `table:*/PUBLIC/BOOKS` |
+| Column | `column:*/PUBLIC/BOOKS/TITLE` |
+| Primary key | `primary_key:*/PUBLIC/BOOKS/PK_BOOKS` |
+| Column of the primary key | `primary_key:key_column:*/PUBLIC/BOOKS/PK_BOOKS/ID` |
+| Foreign key | `foreign_key:*/PUBLIC/BOOKS/FK_PUBLISHER` |
+| Index with an explicit name | `index:*/PUBLIC/BOOKS/PK_BOOKS` |
+| Constraint or index with a system-generated name | No URN |
+| Trigger | `trigger:*/PUBLIC/BOOKS/TRG_AUDIT` |
+| Function with a specific name | `function:*/PUBLIC/TOTAL/TOTAL_16423` |
+| Procedure without a specific name | `procedure:*/PUBLIC/TOTAL/*` |
+| Sequence | `sequence:*/PUBLIC/BOOK_ID_SEQ` |
 
 ## Names with special characters
 
@@ -45,7 +46,7 @@ For a database with the scope `example.com/books`, schema `PUBLIC` and no catalo
 | `"quoted"` (quotes are part of the name) | `%22quoted%22` |
 | `[x]` (brackets are part of the name) | `%5Bx%5D` |
 | `注文` | `%E6%B3%A8%E6%96%87` |
-| `_` | `%5F` |
-| `__` | `__` |
+| `_` | `_` |
+| `*` | `%2A` |
 | `.` | `%2E` |
 | `..` | `%2E%2E` |

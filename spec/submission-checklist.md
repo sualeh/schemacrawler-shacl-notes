@@ -14,9 +14,10 @@ For the [registration template](registration-template.md) and the [specification
 - [ ] Publish this revision of the specification at <https://www.schemacrawler.com/dbcatalog-urn.html>, and check it there.
 - [ ] Check that the published specification matches the registration text.
 - [ ] Submit for community and designated-expert review, and address the feedback.
+- [ ] When the review is complete, change the version from `v0` to `v1`.
 
 ## Design considerations for review
 
-- Whether to keep local `_` scopes in a globally persistent URN namespace.
+- Whether to keep local `*` scopes in a globally persistent URN namespace.
 - How to document or handle collisions where metadata cannot distinguish two objects.
 - Whether DNS-based scope assigners need a more explicit allocation policy.
