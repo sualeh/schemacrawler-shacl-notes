@@ -57,7 +57,7 @@ The claim is exact, and narrow. The IRIs of a schema are the ones that a Direct 
 
 ### Using Ontop
 
-[Ontop](https://ontop-vkg.org/)'s bootstrap mode produces these IRIs for tables, columns and foreign keys, within one schema. Kurt Cagle tested this with Ontop 5.5.0, on a small H2 database, against shapes from SchemaCrawler 18.1.1. Table, column and foreign key IRIs were identical, including names with spaces and `%`, and composite keys. To use it:
+[Ontop](https://ontop-vkg.org/)'s bootstrap mode produces these IRIs for tables, columns and foreign keys, within one schema. Kurt Cagle tested this with Ontop 5.5.0, on a small H2 database, against shapes from SchemaCrawler. Table, column and foreign key IRIs were identical, including names with spaces and `%`, and composite keys. To use it:
 
 1. Set Ontop's base IRI to the full schema path, `<base><schema>/`, or `<base><catalog>/<schema>/` where the database reports a catalog.
 2. Handle one schema at a time. The bootstrapped mapping covers every schema that Ontop can see, so divide it by schema. Without this, Ontop drops the schema, so tables with the same name in two schemas become one class.
