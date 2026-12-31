@@ -43,7 +43,7 @@ Canonical URNs have the form:
 urn:dbcatalog:v0:<scope>:<type>:<path>
 ```
 
-The `<scope>` is a controlled DNS domain and database identifier, a UUID, or the placeholder `*`, which marks a local identifier that is not considered a URN (Section 6). The `<type>` is one of the object-type tokens defined in Section 4, including compound `<key-type>:key_column` tokens. The `<path>` consists of a fixed number of slash-separated stored-name segments determined by object type. Section 3 gives the ABNF and semantic validation rules; Sections 4 and 5 specify object types, stored-name selection, UTF-8 percent encoding, reserved placeholder treatment, and canonical serialization.
+The `<scope>` of a URN is either a controlled DNS domain and database identifier, or a UUID. The placeholder `*` may be written in place of a scope, but it marks a local identifier, which is not considered a URN (Section 6). The `<type>` is one of the object-type tokens defined in Section 4, including compound `<key-type>:key_column` tokens. The `<path>` consists of a fixed number of slash-separated stored-name segments determined by object type. Section 3 gives the ABNF and semantic validation rules; Sections 4 and 5 specify object types, stored-name selection, UTF-8 percent encoding, reserved placeholder treatment, and canonical serialization.
 
 The `urn` scheme and `dbcatalog` namespace identifier are case-insensitive for URN-equivalence. Namespace-specific fixed tokens and stored names are case-sensitive. Namespace-specific meanings for RFC 8141 r-components, q-components, and f-components are **not defined**. Producers do not emit these components. RFC 8141 governs their general processing.
 
