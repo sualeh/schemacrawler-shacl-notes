@@ -20,7 +20,7 @@ SchemaCrawler discovers the structure of a database: schemas, tables, views, col
 
 ## Try It
 
-Download from a link on the [the SchemaCrawler website](https://www.schemacrawler.com), point it at any database, and use the `rdf` command:
+Download from a link on [the SchemaCrawler website](https://www.schemacrawler.com), point it at any database, and use the `rdf` command:
 
 ```sh
 schemacrawler.sh \
@@ -41,7 +41,7 @@ The options that matter:
 | `--title=<text>` | A label for the database node. |
 | `--database-scope=<scope>` | Says which database the `urn:dbcatalog:` identifiers belong to: a domain and database name, such as `example.com/books`, or a lower-case UUID. The default is `*`, which keeps them local, and gives a warning. |
 
-SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a [GitHub Actions workflow](../.github/workflows/generate-shacl.yml) that runs the command on the SQLite test database bundled in the SchemaCrawler Docker image (the shape IRIs described here need a version newer than `18.1.1`), and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
+SchemaCrawler can also read a saved catalog snapshot, and can narrow the schema with options such as `--schemas` and `--tables`, so the shapes cover only what you choose. The repository has a [GitHub Actions workflow](../.github/workflows/generate-shacl.yml) that runs the command on the SQLite test database bundled in the SchemaCrawler Docker image (the shape IRIs described here need version `18.2.0` or later), and a complete generated file for SchemaCrawler's test `BOOKS` database in [`data/books-database.ttl`](../data/books-database.ttl).
 
 ## Direct Mapping IRIs: The Part That Makes Shapes Useful
 
@@ -139,7 +139,7 @@ The closest work is by Ratan Bahadur Thapa and Martin Giese, who rewrite SQL con
 - **`sh:codeIdentifier`.** It comes from a Working Draft, and it is not clear whether its use for the names of tables and columns matches the intent of the authors.
 - **Schemas.** The Direct Mapping has no schemas. The schema is added to the base IRI, so data matches only when it is produced for each schema with `<base><schema>/` as its base IRI.
 - **Snapshots.** Two snapshots of one database at the same base IRI reuse shape names. Whether a named graph for each is enough in practice is open.
-- **A column named `ref-X`** collides with the link predicate of a foreign key on column `X`, which is the same flaw as in the Direct Mapping. The two also share one shape name, so they become one shape, with two `sh:nodeKind` values where SHACL allows one.
+- **A column named `ref-X`** collides with the link predicate of a foreign key on column `X`, which is the same flaw as in the Direct Mapping. The two also share one shape name, so they become one shape, with two `sh:nodeKind` values where SHACL allows one. The `rdf` command still writes the file, but a processor can reject it: pySHACL 0.40.2 stops with an error on data that has rows of that table, so nothing in the run is validated.
 
 ## Request for Review
 
