@@ -18,6 +18,6 @@ For the [registration template](registration-template.md) and the [specification
 
 ## Design considerations for review
 
-- Whether to keep local `*` scopes in a globally persistent URN namespace.
+- Whether reviewers accept that local identifiers, with the scope `*`, use the `urn:dbcatalog:` syntax although they are not considered URNs.
 - How to document or handle collisions where metadata cannot distinguish two objects.
 - Whether DNS-based scope assigners need a more explicit allocation policy.

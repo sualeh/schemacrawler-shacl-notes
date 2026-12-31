@@ -9,9 +9,9 @@ These are illustrations. [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) is normative
 | Schema only (such as Oracle, PostgreSQL) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v0:example.com/books:table:*/LIBRARY/BOOKS` |
 | Catalog and schema (such as SQL Server) | Table `books` in `shop.dbo` | `urn:dbcatalog:v0:example.com/books:table:shop/dbo/books` |
 | Catalog only (such as MySQL) | Table `books` in `shop` | `urn:dbcatalog:v0:example.com/books:table:shop/*/books` |
-| Catalog only (such as MySQL) | Schema with no name | `urn:dbcatalog:v0:example.com/books:schema:shop/*` |
+| Catalog only (such as MySQL) | Schema whose name is unavailable | `urn:dbcatalog:v0:example.com/books:schema:shop/*` |
 | Neither (such as SQLite) | Table `books` | `urn:dbcatalog:v0:*:table:*/*/books` |
-| Neither (such as SQLite) | Schema with no name | `urn:dbcatalog:v0:*:schema:*/*` |
+| Neither (such as SQLite) | Schema whose name is unavailable | `urn:dbcatalog:v0:*:schema:*/*` |
 
 ## By object type
 
@@ -29,7 +29,7 @@ For a database with the scope `example.com/books`, schema `PUBLIC` and no catalo
 | Constraint or index with a system-generated name | No URN |
 | Trigger | `trigger:*/PUBLIC/BOOKS/TRG_AUDIT` |
 | Function with a specific name | `function:*/PUBLIC/TOTAL/TOTAL_16423` |
-| Procedure without a specific name | `procedure:*/PUBLIC/TOTAL/*` |
+| Procedure whose specific name is unavailable | `procedure:*/PUBLIC/TOTAL/*` |
 | Sequence | `sequence:*/PUBLIC/BOOK_ID_SEQ` |
 
 ## Names with special characters
