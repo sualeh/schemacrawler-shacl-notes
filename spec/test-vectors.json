@@ -857,6 +857,10 @@
   ],
   "invalid": [
     {
+      "value": "urn:dbcatalog:v0:example.com/books:index:*/PUBLIC/BOOKS/*",
+      "reason": "A constraint, key or index name cannot be *"
+    },
+    {
       "value": "urn:dbcatalog:v0:*:catalog:*",
       "reason": "A catalog with no name has no URN"
     },
