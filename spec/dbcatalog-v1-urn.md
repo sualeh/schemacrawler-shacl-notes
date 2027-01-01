@@ -30,6 +30,16 @@ A `dbcatalog` URN names an object by its database, its kind and its position by 
 
 Not covered by this version: routine parameters, user-defined types, domains, privileges, users and roles, database packages, and rows or values.
 
+### 1.1 Relationship to existing identifier schemes
+
+The namespace relates to existing identifier schemes as follows:
+
+- **`urn:uuid`** (RFC 9562) can name a database but not the objects in it. A UUID is opaque, so it says nothing about a schema, table or column, and two tools cannot derive the same UUID for an object from its stored names without a further convention. This namespace uses a UUID as one form of scope, and adds the object type and path.
+- **`tag:` URIs** (RFC 4151) use a similar domain and date, but define no database object model. The part after the date is chosen freely by whoever mints the tag, so there are no common object types, path segments or encoding rules, and two tools can name the same column differently.
+- **JDBC URLs** locate a connection. Their syntax varies from driver to driver, and they usually name a host and port, so they change when a database moves or is copied. They can also carry a user name or password, and they have no syntax for the objects in a database.
+- **W3C Direct Mapping IRIs** depend on a base IRI. They are made for the RDF data of a database, and name tables, rows, columns and foreign key references, but not routines, triggers, indexes or other constraints. The same column has a different IRI for each base IRI.
+- **DataHub's `urn:li:dataset` names** are specific to that product. They are built from DataHub's own notions of data platform, dataset name and environment, so a tool that does not share that model cannot derive them from the database's metadata alone.
+
 ## 2. Conventions and Terminology
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
