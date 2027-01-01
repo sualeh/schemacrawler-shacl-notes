@@ -1,21 +1,21 @@
 # Examples
 
-These are illustrations. [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) is normative. Which part a database reports as the catalog or the schema depends on the database and the metadata interface.
+These are illustrations. [dbcatalog-v1-urn.md](dbcatalog-v1-urn.md) is normative. Section 4.1 of the specification says which part of a name is the catalog and which is the schema.
 
 ## By database style
 
 | Style | Object | URN |
 | --- | --- | --- |
-| Schema only (such as Oracle, PostgreSQL) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v0:example.com/books:table:*/LIBRARY/BOOKS` |
-| Catalog and schema (such as SQL Server) | Table `books` in `shop.dbo` | `urn:dbcatalog:v0:example.com/books:table:shop/dbo/books` |
-| Catalog only (such as MySQL) | Table `books` in `shop` | `urn:dbcatalog:v0:example.com/books:table:shop/*/books` |
-| Catalog only (such as MySQL) | Schema whose name is unavailable | `urn:dbcatalog:v0:example.com/books:schema:shop/*` |
+| Schema only (such as Oracle, MySQL) | Table `BOOKS` in `LIBRARY` | `urn:dbcatalog:v0:example.com,2027-01-01/books:table:*/LIBRARY/BOOKS` |
+| Catalog and schema (such as PostgreSQL, SQL Server) | Table `books` in `shop.dbo` | `urn:dbcatalog:v0:example.com,2027-01-01/books:table:shop/dbo/books` |
+| Catalog only | Table `books` in `shop` | `urn:dbcatalog:v0:example.com,2027-01-01/books:table:shop/*/books` |
+| Catalog only | Schema whose name is unavailable | `urn:dbcatalog:v0:example.com,2027-01-01/books:schema:shop/*` |
 | Neither (such as SQLite) | Table `books` | `urn:dbcatalog:v0:*:table:*/*/books` |
 | Neither (such as SQLite) | Schema whose name is unavailable | `urn:dbcatalog:v0:*:schema:*/*` |
 
 ## By object type
 
-For a database with the scope `example.com/books`, schema `PUBLIC` and no catalog. Each URN starts with `urn:dbcatalog:v0:example.com/books:`.
+For a database with the scope `example.com,2027-01-01/books`, schema `PUBLIC` and no catalog. Each URN starts with `urn:dbcatalog:v0:example.com,2027-01-01/books:`.
 
 | Object | Rest of the URN |
 | --- | --- |
@@ -28,8 +28,9 @@ For a database with the scope `example.com/books`, schema `PUBLIC` and no catalo
 | Index with an explicit name | `index:*/PUBLIC/BOOKS/PK_BOOKS` |
 | Constraint or index with a system-generated name | No URN |
 | Trigger | `trigger:*/PUBLIC/BOOKS/TRG_AUDIT` |
-| Function with a specific name | `function:*/PUBLIC/TOTAL/TOTAL_16423` |
-| Procedure whose specific name is unavailable | `procedure:*/PUBLIC/TOTAL/*` |
+| Function with a declared specific name | `function:*/PUBLIC/TOTAL/TOTAL_FOR_YEAR` |
+| Procedure whose specific name is unavailable, not overloaded | `procedure:*/PUBLIC/TOTAL/*` |
+| Overloaded function whose specific name is unavailable | No URN |
 | Sequence | `sequence:*/PUBLIC/BOOK_ID_SEQ` |
 
 ## Names with special characters

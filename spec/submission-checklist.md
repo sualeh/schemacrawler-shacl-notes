@@ -19,5 +19,4 @@ For the [registration template](registration-template.md) and the [specification
 ## Design considerations for review
 
 - Whether reviewers accept that local identifiers, with the scope `*`, use the `urn:dbcatalog:` syntax although they are not considered URNs.
-- How to document or handle collisions where metadata cannot distinguish two objects.
-- Whether DNS-based scope assigners need a more explicit allocation policy.
+- Whether reviewers accept that overloaded routines have no URN where metadata cannot tell them apart.
