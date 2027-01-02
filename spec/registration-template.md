@@ -25,7 +25,6 @@ Sualeh Fatehi
 
 - **Name:** Sualeh Fatehi
 - **Organization:** SchemaCrawler, <https://www.schemacrawler.com/>
-- **Address:** [postal address of the registrant]
 - **Designated contact:** Sualeh Fatehi
 - **Email:** <sualeh@hotmail.com>
 - **Change controller:** Sualeh Fatehi, SchemaCrawler
