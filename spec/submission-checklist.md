@@ -9,7 +9,6 @@ For the [registration template](registration-template.md) and the [specification
 
 ## To do
 
-- [ ] Replace the postal address placeholder in the registrant details of the template. RFC 8141 asks for the name and address of the registering organization.
 - [ ] Set the date in the template to the day the request is sent.
 - [ ] Publish this revision of the specification at <https://www.schemacrawler.com/dbcatalog-urn.html>, and check it there.
 - [ ] Check that the published specification matches the registration text.
