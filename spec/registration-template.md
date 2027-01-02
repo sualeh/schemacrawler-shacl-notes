@@ -1,13 +1,14 @@
-To: urn@ietf.org  
-Cc: Kurt Cagle <kurt.cagle@gmail.com>  
+To: urn@ietf.org
+Cc: Kurt Cagle <kurt.cagle@gmail.com>
 Subject: URN namespace registration request: dbcatalog
 
 Dear URN Designated Experts and members of the URN discussion list,
 
-I am requesting review of a formal URN namespace registration for "dbcatalog", for names of objects in relational database metadata. The registration template from RFC 8141, Appendix A, follows. I would welcome your comments.
+We are requesting a review of a formal URN namespace registration for "dbcatalog", for names of objects in relational database metadata. The registration template from RFC 8141, Appendix A, follows. We would welcome your comments.
 
-Thank you,  
-Sualeh Fatehi
+Thank you,
+
+Sualeh Fatehi and Kurt Cagle
 
 ---
 

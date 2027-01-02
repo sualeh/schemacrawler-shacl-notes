@@ -9,10 +9,11 @@ For the [registration template](registration-template.md) and the [specification
 
 ## To do
 
-- [ ] Set the date in the template to the day the request is sent.
-- [ ] Publish this revision of the specification at <https://www.schemacrawler.com/dbcatalog-urn.html>, and check it there.
-- [ ] Check that the published specification matches the registration text.
-- [ ] Submit for community and designated-expert review, and address the feedback.
+- [x] Set the date in the template to the day the request is sent.
+- [x] Publish this revision of the specification at <https://www.schemacrawler.com/dbcatalog-urn.html>, and check it there.
+- [x] Check that the published specification matches the registration text.
+- [x] Submit for community and designated-expert review.
+- [ ] Address the feedback from the review.
 - [ ] When the review is complete, change the version from `v0` to `v1`.
 
 ## Design considerations for review
